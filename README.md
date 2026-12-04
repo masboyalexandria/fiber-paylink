@@ -3,8 +3,9 @@
 > **Hackathon:** "Show Me the Use Case" Fiber Network Product Hackathon
 > (Nervos Community Catalyst) — **4–18 Dec 2026**, submissions via CKBoost.
 > **Deadline: Fri 18 Dec 2026 23:59 UTC = Sat 19 Dec 2026 07:59 WITA.**
-> Prize pool **$20,000** (1st $6,500 / 2nd $4,000 / 3rd $3,000 / 4th $2,000 /
-> 5th $1,000 / 5× commendation $500 / Best Team $1,000).
+> Prize pool **$20,000** (1st $6,500 / 2nd $3,500 / 3rd $2,000 / 4th $1,000 /
+> 5th $500 / 5× $500 community choice / $2,000 feedback rewards / $2,000 surprise prizes).
+> Re-verified on the live CKBoost campaign page 4 Dec 2026 (see BUILD-LOG.md).
 > Announcement: https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371
 
 ## The product (one line)
@@ -71,12 +72,17 @@ no app install — the buyer just opens a link and pays over Fiber.**
 - **Future (post-hackathon):** RUSD stablecoin invoices so prices are
   stable in USD; seller payout/withdrawal to on-chain CKB wallet.
 
-## Status — SCAFFOLDING ONLY (29 Nov 2026)
+## Status — DAY 1 VERIFIED (4 Dec 2026)
 
-This repo is **scaffolding prepared before the build window**. The rules say
-*"Only new projects are eligible"* and the build window is **4–18 Dec 2026**,
-with 30 Nov–4 Dec designated for preparation/advice sessions. The product
-code is therefore **NOT built yet** — only:
+Build window opened 4 Dec. Day 1 verification complete (details in
+`BUILD-LOG.md`): the fiber-js WASM node boots in-browser
+(`crossOriginIsolated === true`), `nodeInfo` reports v0.10.1 on CKB
+testnet, and `listPeers` shows a live connection to the public testnet
+peer (thrall.fiber.channel) for both seller and buyer test identities.
+Two funded testnet identities (10,000 CKB each from the Pudge Faucet)
+are prepared. Channel/invoice/payment flows land in the 8–9 Dec build.
+
+Earlier scaffolding (29 Nov 2026), prepared before the build window:
 
 - Vite + React + TS skeleton, `fiber-js@0.10.1` installed and verified
 - `public/fiber-config/testnet.yml` (official v0.10.1 testnet template)

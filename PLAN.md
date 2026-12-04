@@ -1,6 +1,6 @@
 # Fiber PayLink — Build plan (4–18 Dec 2026)
 
-Deadline: **Fri 18 Dec 2026 23:59 UTC = Sat 19 Dec 2026 07:59 WITA.**
+Deadline: **Fri 18 Dec 2026 23:59 UTC = Sat 19 Dec 2026 07:59 WITA (re-verified on the live CKBoost page 4 Dec 2026; supersedes the 2 Dec 20 Dec note).**
 Submit via CKBoost. Solo entry (team name: solo — Best Team prize needs a
 team, so it is out of reach; target 1st–5th or commendation).
 
@@ -51,7 +51,7 @@ Key files to build (all under `src/`):
   submission draft on CKBoost (needs Mas's hand for account/registration
   if not done — flag early).
 - **17–18 Dec — Submit.** Final video + hosted link + docs submitted on
-  CKBoost well before 18 Dec 23:59 UTC. Keep 19 Dec 07:59 WITA as hard stop.
+  CKBoost well before 18 Dec 23:59 UTC. Keep 20 Dec 07:59 WITA as hard stop (koreksi 2 Des).
 
 ## Risks & mitigations
 
@@ -78,3 +78,35 @@ Key files to build (all under `src/`):
 - [ ] Future roadmap and go-to-market strategy
 - [ ] AI allowance claim ($20, if applicable)
 - [ ] State clearly what is fully working vs mocked/simulated
+
+---
+
+## Jadwal revisi 2 Des 2026 (menggantikan tabel hari di atas)
+
+Alasan revisi: tabel lama menaruh build inti Fiber pada 5–9 Des, padahal
+4–7 Des 01:00 WITA Maya mengerjakan ETHGlobal (stake 0,005 ETH Mas hanya
+kembali bila submit sukses), 7 Des submit PredArena, dan 8 Des pagi submit
+Reddit. Jadwal baru tetap memulai tepat di hari pertama hackathon (syarat
+"proyek baru"), tetapi memindahkan build inti ke setelah ETHGlobal.
+
+Fakta resmi terverifikasi 2 Des 2026 dari pengumuman Nervos
+(https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371):
+registrasi CKBoost sudah live; sesi persiapan 30 Nov–4 Des; hackathon
+4–18 Des (UTC); submisi tutup **18 Des 23:59 UTC = 19 Des 07:59 WITA**,
+tanpa perpanjangan; pool $20.000 (1st $6.500 / 2nd $4.000 / 3rd $3.000 /
+4th $2.000 / 5th $1.000 / 5× commendation $500 / Best Team $1.000);
+quest CKBoost butuh CKB testnet dari Pudge Faucet (faucet.nervos.org);
+AI tooling allowance sampai $20 untuk submisi yang berhasil. Metode
+pembayaran hadiah TIDAK dinyatakan di pengumuman — konfirmasi via halaman
+kampanye CKBoost / grup Telegram Build on CKB saat registrasi.
+
+| Tanggal (WITA) | Kerja | Penjadwalan |
+|---|---|---|
+| 2 Des | Registrasi CKBoost (langkah tangan Mas, item 3 urutan hari ini) + klaim quest awal | chat utama |
+| 4 Des 09:00 | Hari 1: boot node WASM, nodeInfo/listPeers, cek COOP/COEP, klaim faucet dua identitas, BUILD-LOG | cron `fiber-day1-4des` |
+| 8–9 Des | Inti: channel + invoice + pembayaran end-to-end; eskalasi bila belum terbukti 10 Des 12:00 | cron `fiber-build-8des` |
+| 10–12 Des | Link pembayaran, halaman bayar, dashboard seller, poles UX, uji dua browser | lanjutan `fiber-build-8des` |
+| 13–14 Des | Deploy final (COOP/COEP), rehearsal, video demo senyap | lanjutan |
+| 15–16 Des | Teks submisi CKBoost + akses kode privat juri + draf submisi | lanjutan |
+| 17 Des | Submit; verifikasi tercatat di CKBoost | lanjutan |
+| 18 Des | Buffer perbaikan saja (tutup 19 Des 07:59 WITA) | — |

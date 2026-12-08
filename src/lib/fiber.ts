@@ -1,23 +1,35 @@
-// Fiber node lifecycle wrapper — Day 1 verification build (4 Dec 2026).
+// Fiber node lifecycle + payment core for Fiber PayLink.
 // Boots the fiber-js WASM node in the browser, connects to a public
-// testnet WSS peer, and exposes nodeInfo/listPeers for verification.
-// Channel/invoice/payment flows land in the 8–9 Dec build (see PLAN.md).
+// testnet WSS hub peer, opens payment channels, creates invoices and
+// settles payments on CKB testnet. All amounts are CKB (testnet).
 import { Fiber, randomSecretKey } from '@nervosnetwork/fiber-js'
-import type { NodeInfoResult, ListPeerResult } from '@nervosnetwork/fiber-js'
+import type {
+  NodeInfoResult,
+  ListPeerResult,
+  ListChannelsResult,
+  Channel,
+  InvoiceResult,
+  GetInvoiceResult,
+  GetPaymentCommandResult,
+  GraphNodesResult,
+  GraphChannelsResult,
+} from '@nervosnetwork/fiber-js'
 import { parseDocument } from 'yaml'
 import { ccc } from '@ckb-ccc/core'
 
 export const CKB_RPC_URL = 'https://testnet.ckbapp.dev/'
 
-/** Endpoint overrides for local test harnesses (e.g. ?rpc=…&peer=…).
+/** Endpoint overrides for local test harnesses (e.g. ?rpc=…&peer=…&hub=…).
  *  Production defaults are used when no override is present. */
-function endpointOverrides(): { rpcUrl: string; peers: string[] } {
+function endpointOverrides(): { rpcUrl: string; peers: string[]; hubPubkey: string } {
   const params = new URLSearchParams(window.location.search)
   const rpc = params.get('rpc')
   const peer = params.get('peer')
+  const hub = params.get('hub')
   return {
     rpcUrl: rpc ?? CKB_RPC_URL,
     peers: peer ? [peer] : PUBLIC_WSS_PEERS,
+    hubPubkey: hub ?? PUBLIC_HUB_PUBKEY,
   }
 }
 
@@ -28,7 +40,13 @@ export const PUBLIC_WSS_PEERS = [
   '/dns4/onyxia.fiber.channel/tcp/443/wss/p2p/QmdyQWjPtbK4NWWsvy8s69NGJaQULwgeQDT5ZpNDrTNaeV',
 ]
 
-export type Identity = 'seller' | 'buyer'
+// thrall.fiber.channel — public testnet hub verified live on Day 1
+// (4 Dec 2026, BUILD-LOG.md). Browser nodes cannot accept inbound
+// connections, so payments route buyer -> hub -> merchant.
+export const PUBLIC_HUB_PUBKEY =
+  '024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042'
+
+export type Identity = 'seller' | 'buyer' | 'platform'
 
 function hexToBytes(hex: string): Uint8Array {
   const clean = hex.startsWith('0x') ? hex.slice(2) : hex
@@ -104,13 +122,35 @@ export function getBootPeers(): string[] {
   return endpointOverrides().peers
 }
 
+export function getHubPubkey(): string {
+  return endpointOverrides().hubPubkey
+}
+
 export async function connectPublicPeer(node: RunningNode, address: string): Promise<void> {
   const addrType = address.includes('/wss/') ? 'wss' : 'ws'
   await node.fiber.connectPeer({ address, save: true, addr_type: addrType })
 }
 
+/** Connect to the hub peer and wait until it appears in listPeers. */
+export async function ensureHubConnected(node: RunningNode, timeoutMs = 120_000): Promise<void> {
+  const hub = getHubPubkey()
+  const deadline = Date.now() + timeoutMs
+  let lastError: unknown = null
+  while (Date.now() < deadline) {
+    const peers = await getPeers(node).catch(() => null)
+    if (peers?.peers.some((p) => p.pubkey === hub)) return
+    try {
+      await connectPublicPeer(node, getBootPeers()[0])
+    } catch (e) {
+      lastError = e
+    }
+    await sleep(3000)
+  }
+  throw new Error(`Hub peer ${hub.slice(0, 16)}… not connected: ${String(lastError)}`)
+}
+
 export async function getCkbBalanceCkb(address: string): Promise<number> {
-  const client = new ccc.ClientPublicTestnet({ url: CKB_RPC_URL })
+  const client = new ccc.ClientPublicTestnet({ url: endpointOverrides().rpcUrl })
   const addr = await ccc.Address.fromString(address, client)
   const capacity = await client.getCellsCapacity({
     script: addr.script,
@@ -122,4 +162,216 @@ export async function getCkbBalanceCkb(address: string): Promise<number> {
 
 export async function stopNode(node: RunningNode): Promise<void> {
   await node.fiber.stop()
+}
+
+export type { Channel }
+
+// ---------------------------------------------------------------------------
+// Amount helpers. Fiber amounts are shannon hex strings (1 CKB = 1e8).
+// ---------------------------------------------------------------------------
+
+export function ckbToHex(ckb: number | string): `0x${string}` {
+  const text = String(ckb).trim()
+  const [whole, frac = ''] = text.split('.')
+  const shannon =
+    BigInt(whole || '0') * 100_000_000n + BigInt((frac + '00000000').slice(0, 8) || '0')
+  return `0x${shannon.toString(16)}`
+}
+
+export function hexToCkb(hex: string): number {
+  return Number(BigInt(hex)) / 1e8
+}
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms))
+}
+
+// ---------------------------------------------------------------------------
+// Channels
+// ---------------------------------------------------------------------------
+
+export async function listChannels(node: RunningNode): Promise<Channel[]> {
+  const result: ListChannelsResult = await node.fiber.listChannels({ include_closed: true })
+  return result.channels
+}
+
+export function findChannel(channels: Channel[], pubkey: string): Channel | undefined {
+  return channels.find((c) => c.pubkey === pubkey && !c.state.state_name.includes('Closed'))
+}
+
+export function isChannelReady(channel: Channel): boolean {
+  return channel.state.state_name === 'ChannelReady'
+}
+
+/** Open a public channel to the hub peer. Returns the temporary channel id. */
+export async function openChannelToHub(
+  node: RunningNode,
+  fundingCkb: number,
+): Promise<{ temporaryChannelId: string }> {
+  const result = await node.fiber.openChannel({
+    pubkey: getHubPubkey(),
+    funding_amount: ckbToHex(fundingCkb),
+    public: true,
+  })
+  return { temporaryChannelId: result.temporary_channel_id }
+}
+
+/**
+ * Ensure a ready channel to the hub exists: reuse a ready/opening channel
+ * when present, otherwise open a new one and wait for on-chain funding to
+ * confirm (ChannelReady). onProgress receives human-readable state lines.
+ */
+export async function ensureHubChannel(
+  node: RunningNode,
+  fundingCkb: number,
+  onProgress: (line: string) => void,
+  timeoutMs = 20 * 60_000,
+): Promise<Channel> {
+  const hub = getHubPubkey()
+  const deadline = Date.now() + timeoutMs
+  let opened = false
+  let lastState = ''
+  while (Date.now() < deadline) {
+    const channels = await listChannels(node)
+    const channel = findChannel(channels, hub)
+    if (channel) {
+      const state = channel.state.state_name
+      if (state !== lastState) {
+        onProgress(
+          `Channel ${channel.channel_id.slice(0, 18)}… state: ${state}` +
+            (channel.channel_outpoint && channel.channel_outpoint !== '0x'
+              ? ` · funding outpoint ${channel.channel_outpoint.slice(0, 26)}…`
+              : ''),
+        )
+        lastState = state
+      }
+      if (isChannelReady(channel)) return channel
+    } else if (!opened) {
+      onProgress(`Opening channel to hub with ${fundingCkb} CKB…`)
+      const { temporaryChannelId } = await openChannelToHub(node, fundingCkb)
+      onProgress(`Channel opening started (temporary id ${temporaryChannelId.slice(0, 18)}…)`)
+      opened = true
+    }
+    await sleep(5000)
+  }
+  throw new Error(`Channel to hub not ready within ${Math.round(timeoutMs / 60000)} minutes`)
+}
+
+/** Funding tx hash from a channel outpoint (tx_hash ++ index, 36 bytes). */
+export function fundingTxHash(channel: Channel): string | null {
+  const outpoint = channel.channel_outpoint
+  if (!outpoint || outpoint.length < 66) return null
+  return outpoint.slice(0, 66)
+}
+
+export function pudgeTxUrl(txHash: string): string {
+  return `https://pudge.explorer.nervos.org/transaction/${txHash}`
+}
+
+// ---------------------------------------------------------------------------
+// Invoices & payments
+// ---------------------------------------------------------------------------
+
+function randomPreimageHex(): `0x${string}` {
+  const bytes = new Uint8Array(32)
+  crypto.getRandomValues(bytes)
+  return `0x${bytesToHex(bytes)}`
+}
+
+export interface CreatedInvoice {
+  invoiceAddress: string
+  paymentHash: string
+  amountCkb: number
+}
+
+export async function createInvoice(
+  node: RunningNode,
+  amountCkb: number,
+  description: string,
+): Promise<CreatedInvoice> {
+  const result: InvoiceResult = await node.fiber.newInvoice({
+    amount: ckbToHex(amountCkb),
+    currency: 'Fibt',
+    payment_preimage: randomPreimageHex(),
+    description,
+    expiry: '0x15180', // 86,400 seconds = 24h
+  })
+  return {
+    invoiceAddress: result.invoice_address,
+    paymentHash: result.invoice.data.payment_hash,
+    amountCkb,
+  }
+}
+
+export async function getInvoice(
+  node: RunningNode,
+  paymentHash: string,
+): Promise<GetInvoiceResult> {
+  return node.fiber.getInvoice({ payment_hash: paymentHash as `0x${string}` })
+}
+
+export async function cancelInvoice(
+  node: RunningNode,
+  paymentHash: string,
+): Promise<GetInvoiceResult> {
+  return node.fiber.cancelInvoice({ payment_hash: paymentHash as `0x${string}` })
+}
+
+export async function parseInvoice(node: RunningNode, invoiceAddress: string) {
+  return node.fiber.parseInvoice({ invoice: invoiceAddress })
+}
+
+/** Pay an invoice and poll until the payment settles or fails. */
+export async function payInvoice(
+  node: RunningNode,
+  invoiceAddress: string,
+  onProgress: (line: string) => void,
+  timeoutMs = 5 * 60_000,
+): Promise<GetPaymentCommandResult> {
+  const parsed = await parseInvoice(node, invoiceAddress)
+  const paymentHash = parsed.invoice.data.payment_hash
+  onProgress(`Sending payment for invoice ${paymentHash.slice(0, 18)}…`)
+  let payment = await node.fiber.sendPayment({ invoice: invoiceAddress })
+  onProgress(`Payment status: ${payment.status}`)
+  const deadline = Date.now() + timeoutMs
+  while (payment.status !== 'Success' && payment.status !== 'Failed' && Date.now() < deadline) {
+    await sleep(3000)
+    payment = await node.fiber.getPayment({ payment_hash: paymentHash })
+    onProgress(`Payment status: ${payment.status}`)
+  }
+  return payment
+}
+
+/** Poll an invoice until it reaches the wanted status (or timeout). */
+export async function waitInvoiceStatus(
+  node: RunningNode,
+  paymentHash: string,
+  wanted: string[],
+  onProgress: (line: string) => void,
+  timeoutMs = 5 * 60_000,
+): Promise<GetInvoiceResult> {
+  const deadline = Date.now() + timeoutMs
+  let last = ''
+  for (;;) {
+    const invoice = await getInvoice(node, paymentHash)
+    if (invoice.status !== last) {
+      onProgress(`Invoice status: ${invoice.status}`)
+      last = invoice.status
+    }
+    if (wanted.includes(invoice.status)) return invoice
+    if (Date.now() >= deadline) return invoice
+    await sleep(3000)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Network graph (evidence / liquidity inspection)
+// ---------------------------------------------------------------------------
+
+export async function graphNodes(node: RunningNode): Promise<GraphNodesResult> {
+  return node.fiber.graphNodes({ limit: '0x64' })
+}
+
+export async function graphChannels(node: RunningNode): Promise<GraphChannelsResult> {
+  return node.fiber.graphChannels({ limit: '0x64' })
 }

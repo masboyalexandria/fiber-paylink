@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# E2E browser profiles (Fiber node state; never commit)
+.e2e-profiles/

@@ -1,6 +1,433 @@
-// TODO (build window 4-18 Dec 2026): seller dashboard.
-// Start node -> show CKB address + faucet hint -> create payment link
-// (item name + price in CKB) -> list invoices with live PAID polling.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  startNode,
+  getNodeInfo,
+  ensureHubConnected,
+  ensureHubChannel,
+  listChannels,
+  createInvoice,
+  getInvoice,
+  cancelInvoice,
+  payInvoice,
+  getCkbBalanceCkb,
+  fundingTxHash,
+  pudgeTxUrl,
+  hexToCkb,
+  type RunningNode,
+  type Channel,
+} from '../lib/fiber'
+import { buildPaymentLink } from '../lib/links'
+import {
+  loadLinks,
+  saveLinks,
+  loadMerchantName,
+  saveMerchantName,
+  feeFor,
+  type MerchantLink,
+} from '../lib/store'
+import type { NodeInfoResult } from '@nervosnetwork/fiber-js'
+
+type Phase = 'idle' | 'starting' | 'running' | 'error'
+
+interface PaylinkHooks {
+  identity: string
+  phase: Phase
+  log: string[]
+  pubkey: string | null
+  ckbAddress: string | null
+  ckbBalance: number | null
+  channels: Channel[]
+  links: MerchantLink[]
+  error: string | null
+  actions: {
+    start: () => Promise<void>
+    openChannel: (fundingCkb: number) => Promise<Channel>
+    createLink: (item: string, priceCkb: number) => Promise<MerchantLink>
+    pauseLink: (id: string) => Promise<void>
+    resumeLink: (id: string) => Promise<void>
+    payFee: (id: string, feeInvoice: string) => Promise<void>
+    refresh: () => Promise<void>
+  }
+}
+
+declare global {
+  interface Window {
+    __paylink?: PaylinkHooks
+  }
+}
+
 export default function SellerDashboard() {
-  return <p>Seller dashboard — TODO (build window 4–18 Dec 2026).</p>
+  const [phase, setPhase] = useState<Phase>('idle')
+  const [merchantName, setMerchantName] = useState(loadMerchantName())
+  const [nodeInfo, setNodeInfo] = useState<NodeInfoResult | null>(null)
+  const [ckbBalance, setCkbBalance] = useState<number | null>(null)
+  const [channels, setChannels] = useState<Channel[]>([])
+  const [links, setLinks] = useState<MerchantLink[]>(loadLinks())
+  const [log, setLog] = useState<string[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const [itemName, setItemName] = useState('Ebook: Panduan Jualan Digital')
+  const [price, setPrice] = useState('10')
+  const [funding, setFunding] = useState('1500')
+  const [busy, setBusy] = useState('')
+  const nodeRef = useRef<RunningNode | null>(null)
+  const linksRef = useRef(links)
+  linksRef.current = links
+
+  const pushLog = useCallback((line: string) => {
+    setLog((prev) => [...prev.slice(-60), `${new Date().toLocaleTimeString()} ${line}`])
+  }, [])
+
+  const persistLinks = useCallback((next: MerchantLink[]) => {
+    linksRef.current = next
+    setLinks(next)
+    saveLinks(next)
+  }, [])
+
+  const refresh = useCallback(async () => {
+    const node = nodeRef.current
+    if (!node) return
+    const [info, chans, balance] = await Promise.all([
+      getNodeInfo(node),
+      listChannels(node),
+      getCkbBalanceCkb(node.ckbAddress).catch(() => null),
+    ])
+    setNodeInfo(info)
+    setChannels(chans)
+    setCkbBalance(balance)
+  }, [])
+
+  const start = useCallback(async () => {
+    if (nodeRef.current) return
+    setPhase('starting')
+    setError(null)
+    try {
+      pushLog('Starting shop node (Fiber WASM)…')
+      // The platform fee node and the buyer rehearsal reuse this dashboard
+      // with ?identity=platform|buyer so every role settles on a real
+      // Fiber node, not a mock.
+      const idParam = new URLSearchParams(window.location.search).get('identity')
+      const node = await startNode(
+        idParam === 'platform' ? 'platform' : idParam === 'buyer' ? 'buyer' : 'seller',
+      )
+      nodeRef.current = node
+      setPhase('running')
+      pushLog(`Node running. CKB address ${node.ckbAddress}`)
+      await ensureHubConnected(node)
+      pushLog('Connected to Fiber hub peer.')
+      await refresh()
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e)
+      setError(message)
+      setPhase('error')
+      pushLog(`Error: ${message}`)
+    }
+  }, [pushLog, refresh])
+
+  const openChannel = useCallback(
+    async (fundingCkb: number) => {
+      const node = nodeRef.current
+      if (!node) throw new Error('Node not started')
+      setBusy('channel')
+      try {
+        const channel = await ensureHubChannel(node, fundingCkb, pushLog)
+        pushLog(
+          `Channel ready. Local balance ${hexToCkb(channel.local_balance)} CKB, ` +
+            `remote ${hexToCkb(channel.remote_balance)} CKB.`,
+        )
+        await refresh()
+        return channel
+      } finally {
+        setBusy('')
+      }
+    },
+    [pushLog, refresh],
+  )
+
+  const createLink = useCallback(
+    async (item: string, priceCkb: number) => {
+      const node = nodeRef.current
+      if (!node) throw new Error('Node not started')
+      setBusy('create')
+      try {
+        const invoice = await createInvoice(node, priceCkb, item)
+        const link: MerchantLink = {
+          id: invoice.paymentHash.slice(2, 10),
+          item,
+          priceCkb,
+          invoice: invoice.invoiceAddress,
+          paymentHash: invoice.paymentHash,
+          status: 'active',
+          createdAt: new Date().toISOString(),
+        }
+        persistLinks([link, ...linksRef.current])
+        pushLog(`Payment link created for "${item}" (${priceCkb} CKB).`)
+        return link
+      } finally {
+        setBusy('')
+      }
+    },
+    [persistLinks, pushLog],
+  )
+
+  const pauseLink = useCallback(
+    async (id: string) => {
+      const node = nodeRef.current
+      if (!node) throw new Error('Node not started')
+      const link = linksRef.current.find((l) => l.id === id)
+      if (!link) return
+      await cancelInvoice(node, link.paymentHash)
+      persistLinks(linksRef.current.map((l) => (l.id === id ? { ...l, status: 'paused' } : l)))
+      pushLog(`Link "${link.item}" paused (invoice cancelled).`)
+    },
+    [persistLinks, pushLog],
+  )
+
+  const resumeLink = useCallback(
+    async (id: string) => {
+      const node = nodeRef.current
+      if (!node) throw new Error('Node not started')
+      const link = linksRef.current.find((l) => l.id === id)
+      if (!link) return
+      const invoice = await createInvoice(node, link.priceCkb, link.item)
+      persistLinks(
+        linksRef.current.map((l) =>
+          l.id === id
+            ? { ...l, invoice: invoice.invoiceAddress, paymentHash: invoice.paymentHash, status: 'active' }
+            : l,
+        ),
+      )
+      pushLog(`Link "${link.item}" resumed with a fresh invoice.`)
+    },
+    [persistLinks, pushLog],
+  )
+
+  const payFee = useCallback(
+    async (id: string, feeInvoice: string) => {
+      const node = nodeRef.current
+      if (!node) throw new Error('Node not started')
+      const link = linksRef.current.find((l) => l.id === id)
+      if (!link) return
+      const fee = feeFor(link.priceCkb)
+      pushLog(`Paying 1% platform fee (${fee} CKB) for "${link.item}"…`)
+      const payment = await payInvoice(node, feeInvoice, pushLog)
+      persistLinks(
+        linksRef.current.map((l) =>
+          l.id === id
+            ? {
+                ...l,
+                feeCkb: fee,
+                feePaymentHash: payment.payment_hash,
+                feeStatus: payment.status === 'Success' ? 'paid' : 'failed',
+              }
+            : l,
+        ),
+      )
+      pushLog(`Fee payment ${payment.status}.`)
+      await refresh()
+    },
+    [persistLinks, pushLog, refresh],
+  )
+
+  // Poll active invoices; when one settles, mark the sale and refresh balances.
+  useEffect(() => {
+    if (phase !== 'running') return
+    const timer = setInterval(() => {
+      void (async () => {
+        const node = nodeRef.current
+        if (!node) return
+        let changed = false
+        const next = [...linksRef.current]
+        for (let i = 0; i < next.length; i++) {
+          const link = next[i]
+          if (link.status !== 'active') continue
+          try {
+            const invoice = await getInvoice(node, link.paymentHash)
+            if (invoice.status === 'Paid') {
+              next[i] = { ...link, status: 'paid', paidAt: new Date().toISOString(), feeStatus: 'pending' }
+              changed = true
+              pushLog(`Sale settled: "${link.item}" — ${link.priceCkb} CKB received.`)
+            } else if (invoice.status === 'Cancelled' || invoice.status === 'Expired') {
+              next[i] = { ...link, status: 'paused' }
+              changed = true
+            }
+          } catch {
+            // transient RPC error; next tick retries
+          }
+        }
+        if (changed) {
+          persistLinks(next)
+          await refresh()
+        }
+      })()
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [phase, persistLinks, pushLog, refresh])
+
+  // Test/demo hooks: the same actions the buttons call, exposed for the
+  // two-browser rehearsal harness.
+  useEffect(() => {
+    window.__paylink = {
+      identity: 'seller',
+      phase,
+      log,
+      pubkey: nodeInfo?.pubkey ?? null,
+      ckbAddress: nodeRef.current?.ckbAddress ?? null,
+      ckbBalance,
+      channels,
+      links,
+      error,
+      actions: { start, openChannel, createLink, pauseLink, resumeLink, payFee, refresh },
+    }
+  })
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('autostart') === '1') {
+      const t = setTimeout(() => void start(), 300)
+      return () => clearTimeout(t)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const readyChannel = channels.find((c) => c.state.state_name === 'ChannelReady')
+  const sales = links.filter((l) => l.status === 'paid')
+  const totalSales = sales.reduce((sum, l) => sum + l.priceCkb, 0)
+
+  return (
+    <div>
+      <section className="card">
+        <h2>Your shop</h2>
+        <label>
+          Shop name{' '}
+          <input
+            value={merchantName}
+            onChange={(e) => {
+              setMerchantName(e.target.value)
+              saveMerchantName(e.target.value)
+            }}
+          />
+        </label>
+        <p>
+          Node: <strong>{phase}</strong>
+          {nodeInfo && (
+            <>
+              {' '}· pubkey <code>{nodeInfo.pubkey.slice(0, 20)}…</code>
+            </>
+          )}
+        </p>
+        {phase !== 'running' && (
+          <button onClick={() => void start()} disabled={phase === 'starting'}>
+            {phase === 'starting' ? 'Starting…' : 'Start shop node'}
+          </button>
+        )}
+        {error && <p className="error">Error: {error}</p>}
+        {nodeRef.current && (
+          <p>
+            CKB testnet address: <code>{nodeRef.current.ckbAddress}</code>
+            <br />
+            Balance: {ckbBalance === null ? '…' : `${ckbBalance.toLocaleString()} CKB`} — free
+            testnet CKB from{' '}
+            <a href="https://faucet.nervos.org" target="_blank" rel="noreferrer">
+              faucet.nervos.org
+            </a>
+          </p>
+        )}
+        {phase === 'running' && !readyChannel && (
+          <p>
+            <label>
+              Channel funding (CKB){' '}
+              <input value={funding} onChange={(e) => setFunding(e.target.value)} size={6} />
+            </label>{' '}
+            <button onClick={() => void openChannel(Number(funding))} disabled={busy === 'channel'}>
+              {busy === 'channel' ? 'Opening channel…' : 'Open payment channel'}
+            </button>
+          </p>
+        )}
+        {channels.map((c) => {
+          const tx = fundingTxHash(c)
+          return (
+            <p key={c.channel_id}>
+              Channel <code>{c.channel_id.slice(0, 18)}…</code> — {c.state.state_name} · yours{' '}
+              {hexToCkb(c.local_balance)} CKB · hub {hexToCkb(c.remote_balance)} CKB
+              {tx && (
+                <>
+                  {' '}·{' '}
+                  <a href={pudgeTxUrl(tx)} target="_blank" rel="noreferrer">
+                    funding tx on Pudge explorer
+                  </a>
+                </>
+              )}
+            </p>
+          )
+        })}
+      </section>
+
+      <section className="card">
+        <h2>Create a payment link</h2>
+        <p>Sell a product or service: name it, set the price, share the link. Buyers pay in seconds — no card, no account, no install.</p>
+        <label>
+          Product{' '}
+          <input value={itemName} onChange={(e) => setItemName(e.target.value)} size={36} />
+        </label>{' '}
+        <label>
+          Price (CKB) <input value={price} onChange={(e) => setPrice(e.target.value)} size={6} />
+        </label>{' '}
+        <button
+          onClick={() => void createLink(itemName, Number(price))}
+          disabled={phase !== 'running' || busy === 'create'}
+        >
+          Create link
+        </button>
+        <p className="hint">Platform fee: 1% per successful payment, settled over Fiber after each sale.</p>
+      </section>
+
+      <section className="card">
+        <h2>Your links & sales</h2>
+        <p>
+          {sales.length} sale(s) · {totalSales} CKB received
+        </p>
+        {links.length === 0 && <p>No links yet — create your first one above.</p>}
+        {links.map((link) => {
+          const url = buildPaymentLink({
+            invoice: link.invoice,
+            item: link.item,
+            amountCkb: link.priceCkb,
+            merchant: merchantName,
+            paymentHash: link.paymentHash,
+          })
+          return (
+            <div key={link.id} className="link-row">
+              <strong>{link.item}</strong> — {link.priceCkb} CKB · status:{' '}
+              <strong>{link.status}</strong>
+              {link.status === 'paid' && (
+                <>
+                  {' '}· fee 1%: {link.feeStatus ?? 'pending'}
+                  {link.feePaymentHash && <> (<code>{link.feePaymentHash.slice(0, 18)}…</code>)</>}
+                </>
+              )}
+              <br />
+              <input readOnly value={url} size={72} onFocus={(e) => e.target.select()} />{' '}
+              <button onClick={() => void navigator.clipboard.writeText(url)}>Copy</button>{' '}
+              {link.status === 'active' && (
+                <button onClick={() => void pauseLink(link.id)}>Pause</button>
+              )}
+              {link.status === 'paused' && (
+                <button onClick={() => void resumeLink(link.id)}>Resume</button>
+              )}
+              <br />
+              <small>
+                invoice <code>{link.invoice.slice(0, 28)}…</code> · payment hash{' '}
+                <code>{link.paymentHash.slice(0, 18)}…</code>
+              </small>
+            </div>
+          )
+        })}
+      </section>
+
+      <section className="card">
+        <h2>Activity</h2>
+        <pre className="log">{log.join('\n') || '—'}</pre>
+      </section>
+    </div>
+  )
 }

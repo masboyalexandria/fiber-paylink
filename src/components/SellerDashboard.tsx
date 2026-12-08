@@ -385,7 +385,7 @@ export default function SellerDashboard() {
       <section className="card">
         <h2>Your links & sales</h2>
         <p>
-          {sales.length} sale(s) · {totalSales} CKB received
+          {sales.length} sale(s) · {parseFloat(totalSales.toFixed(2)).toLocaleString()} CKB received
         </p>
         {links.length === 0 && <p>No links yet — create your first one above.</p>}
         {links.map((link) => {

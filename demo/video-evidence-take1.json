@@ -1,0 +1,290 @@
+{
+  "run": "demo video recording 8 Dec 2026 (LSP hub, real UI clicks)",
+  "startedAt": "2026-12-08T02:57:49.487Z",
+  "product": "Template Toko Online Siap Pakai",
+  "priceCkb": 15,
+  "feeCkb": 0.15,
+  "segments": [
+    {
+      "name": "01-merchant-create",
+      "frames": 91,
+      "durationSec": 21.586
+    },
+    {
+      "name": "02-buyer-pay",
+      "frames": 14,
+      "durationSec": 21.812
+    },
+    {
+      "name": "03-merchant-sale",
+      "frames": 80,
+      "durationSec": 11.874
+    },
+    {
+      "name": "04a-platform-fee-link",
+      "frames": 39,
+      "durationSec": 8.301
+    },
+    {
+      "name": "04b-merchant-fee-paid",
+      "frames": 28,
+      "durationSec": 7.73
+    }
+  ],
+  "sellerChannelsBefore": [
+    {
+      "id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "local": "0x20d3a88470",
+      "remote": "0x2c01dfdf90"
+    },
+    {
+      "id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "local": "0x2098a67800",
+      "remote": "0x0"
+    }
+  ],
+  "buyerChannelsBefore": [
+    {
+      "id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+      "local": "0x205cfc6bc0",
+      "remote": "0x2c788bf840"
+    },
+    {
+      "id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+      "local": "0x2098a67800",
+      "remote": "0x0"
+    }
+  ],
+  "platformChannelsBefore": [
+    {
+      "id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+      "local": "0x950c82680",
+      "remote": "0x2c3c495580"
+    }
+  ],
+  "link": {
+    "id": "9b375ef8",
+    "paymentHash": "0x9b375ef8cdd74cc8cceb75bbce3711bfe80ccae07c2ea8d1910f37925d832010",
+    "invoice": "fibt15000000001pev6vkdfkc2gfw0pmm6vkukqngykzj82vjuccf9242xn0zucpxra8pzraaqdj4zy6r5f94ckt728vxnkw4tra0u3w2yghn32pq2y47cx32df7738x94puthjnt37efxmdt4nnpnumnqjmqxcyrns00wahvn0xks2qk7gedl37f9474sj865dauwhtgu8a5n2kh283ppggqw4a3jcyx9vm0602e6wk3ahr2l9gpa0dx8uruzmt74cqjf5v748476cjszaq8zxqmf3cacr2pgwfuld3kl3sc9pdsljygwk9x76z8m0rdslux9z9d5gnsw9u8u8mtwgjsvulrr6nnypyx5eksc72xr7jzcax7c44spsq6385h0"
+  },
+  "payUrl": "http://localhost:4173/#/pay?invoice=fibt15000000001pev6vkdfkc2gfw0pmm6vkukqngykzj82vjuccf9242xn0zucpxra8pzraaqdj4zy6r5f94ckt728vxnkw4tra0u3w2yghn32pq2y47cx32df7738x94puthjnt37efxmdt4nnpnumnqjmqxcyrns00wahvn0xks2qk7gedl37f9474sj865dauwhtgu8a5n2kh283ppggqw4a3jcyx9vm0602e6wk3ahr2l9gpa0dx8uruzmt74cqjf5v748476cjszaq8zxqmf3cacr2pgwfuld3kl3sc9pdsljygwk9x76z8m0rdslux9z9d5gnsw9u8u8mtwgjsvulrr6nnypyx5eksc72xr7jzcax7c44spsq6385h0&item=Template+Toko+Online+Siap+Pakai&amount=15&merchant=Mas+Boy+Store&hash=0x9b375ef8cdd74cc8cceb75bbce3711bfe80ccae07c2ea8d1910f37925d832010&hub=026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc&chan=0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+  "payment": {
+    "payment_hash": "0x9b375ef8cdd74cc8cceb75bbce3711bfe80ccae07c2ea8d1910f37925d832010",
+    "payment_preimage": "0x99768f0127ffc41df14de121188cae5759b19217dab15601fae9be4d99684a15",
+    "status": "Success",
+    "created_at": "0x1a2539871ed",
+    "last_updated_at": "0x1a2539879e1",
+    "fee": "0x16e360"
+  },
+  "buyerChannelsAfter": [
+    {
+      "channel_id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x205cfc6bc0",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2c788bf840",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0x531cbb68cb76cfa57a8e2ffbaa09338354e116fc83ef7619c20aaf6a51a4771e",
+      "created_at": "0x1a25340c898",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec300000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xfd339a420a6d07d21c44506c323036af542213d07b48e6835ff989be6d011efd",
+      "created_at": "0x1a253355f8e",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "sale": {
+    "id": "9b375ef8",
+    "item": "Template Toko Online Siap Pakai",
+    "priceCkb": 15,
+    "invoice": "fibt15000000001pev6vkdfkc2gfw0pmm6vkukqngykzj82vjuccf9242xn0zucpxra8pzraaqdj4zy6r5f94ckt728vxnkw4tra0u3w2yghn32pq2y47cx32df7738x94puthjnt37efxmdt4nnpnumnqjmqxcyrns00wahvn0xks2qk7gedl37f9474sj865dauwhtgu8a5n2kh283ppggqw4a3jcyx9vm0602e6wk3ahr2l9gpa0dx8uruzmt74cqjf5v748476cjszaq8zxqmf3cacr2pgwfuld3kl3sc9pdsljygwk9x76z8m0rdslux9z9d5gnsw9u8u8mtwgjsvulrr6nnypyx5eksc72xr7jzcax7c44spsq6385h0",
+    "paymentHash": "0x9b375ef8cdd74cc8cceb75bbce3711bfe80ccae07c2ea8d1910f37925d832010",
+    "status": "paid",
+    "createdAt": "2026-12-08T02:58:46.095Z",
+    "paidAt": "2026-12-08T03:00:33.267Z",
+    "feeStatus": "pending"
+  },
+  "sellerChannelsAfterSale": [
+    {
+      "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x212d10b370",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2ba877b090",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xa565c114386157df44f519cb5a46fba4e457212a60c0dac863d5c14d2eed1b41",
+      "created_at": "0x1a2533bc79d",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+      "created_at": "0x1a253355ef2",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "feeInvoice": {
+    "ok": true,
+    "id": "0c748e53",
+    "invoice": "fibt100000001pcv7vx0fwe2gfw0pmm6vk2wszfq7qs22z7vuc7gs3p0py6ekkc4ragf5qrvjqszt8arjr43qda9jej8vnadkxy7q5tug0mzw82e4mnq27rx976ajpzky75su4slyd2gk86qnugxla47ple2rkaqu43v8n6864t384jn7lf5352rg9s2637a7sf4s74cr9hd96lkcdpvup4sg52cclfdzxe6gq7lfcsm4rpn32trtjzulum94lpktwtxwm555jwrnjl4pqnu9ysmud0vpn9xgnlrj4fxcqm7xeghtzarf4k67uez06yjzfejmlkrrmfv7zfvc9snzp9wm6ng75r4m6glc2dlsc6sepsp6fxsnh",
+    "paymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971"
+  },
+  "fee": {
+    "id": "79081d2d",
+    "item": "Ebook: Panduan Jualan Digital",
+    "priceCkb": 10,
+    "invoice": "fibt10000000001peymvjde5cjgfw0pnm6vk3fz5965tpen3nnnlv9r9402jjds06frc7a6t26khrz5dwhquggw4yvw0hv30cn3vt5kr544gtueqeax6afqtszlp4q464yl09sv7ke2v730jrhlxxnnayegvscnqcuwqer32n6ux5zlvqtd6t3qehdptmcudg004htvz5r2lathre05gjdlqlz7v7mnfk46kxqttgprqefx36jvmeth70slmelxz98jqdyz7g7hd462cdunyj9yz7szrh9sywhevd7fssktlgzzftkxdlt644v603hsvk7c9ag4nkmp0lu9n8x0mvt07nd3cqhk7z4l94hvys5vcxw0vs0n4fugqpp7w0x",
+    "paymentHash": "0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6",
+    "status": "paid",
+    "createdAt": "2026-12-08T01:29:27.664Z",
+    "paidAt": "2026-12-08T01:30:29.942Z",
+    "feeStatus": "paid",
+    "feeCkb": 0.1,
+    "feePaymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971"
+  },
+  "sellerChannelsAfterFee": [
+    {
+      "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x212d10b370",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2ba877b090",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xa565c114386157df44f519cb5a46fba4e457212a60c0dac863d5c14d2eed1b41",
+      "created_at": "0x1a2533bc79d",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+      "created_at": "0x1a253355ef2",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "platformAfter": {
+    "links": [
+      {
+        "id": "328aa663",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.15,
+        "invoice": "fibt150000001pcv7vx0fwe2gfw0pmm6vke7kgqup7xgd23cdw0y3jlhcal87w2zfa5fztmnznlgj4pqju66pe2cz70fgkxskn96qtay8xumafz8ghfm4t9tn8pyerd7v727er7sy29v6ghvrlwyar6wd4ty97er29v4nqjmcfuggwr5xfg7vzyvpph3d2xgl0eedft0m8wk32dnat0aqnu08jqmz2tprrwkv46v6d6njp3t7ychpycqceey8r3xh4vtv39caev7f4amt0q68u0flwhv6ds73akc93h7u0v7cty9jsv8j9rl8ak3g4l2x4aedktua7sywd6qpknmaqnppesctyw6wy6jsm7ljlk7evgqd0rkww",
+        "paymentHash": "0x328aa663c4d74bda772725d3753662ef0d7547c41474f567a879b58a10e0384a",
+        "status": "active",
+        "createdAt": "2026-12-08T03:01:00.730Z"
+      },
+      {
+        "id": "0c748e53",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.1,
+        "invoice": "fibt100000001pcv7vx0fwe2gfw0pmm6vk2wszfq7qs22z7vuc7gs3p0py6ekkc4ragf5qrvjqszt8arjr43qda9jej8vnadkxy7q5tug0mzw82e4mnq27rx976ajpzky75su4slyd2gk86qnugxla47ple2rkaqu43v8n6864t384jn7lf5352rg9s2637a7sf4s74cr9hd96lkcdpvup4sg52cclfdzxe6gq7lfcsm4rpn32trtjzulum94lpktwtxwm555jwrnjl4pqnu9ysmud0vpn9xgnlrj4fxcqm7xeghtzarf4k67uez06yjzfejmlkrrmfv7zfvc9snzp9wm6ng75r4m6glc2dlsc6sepsp6fxsnh",
+        "paymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971",
+        "status": "paid",
+        "createdAt": "2026-12-08T01:31:42.518Z",
+        "paidAt": "2026-12-08T01:31:51.223Z",
+        "feeStatus": "pending"
+      }
+    ],
+    "channels": [
+      {
+        "channel_id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f00000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x950c82680",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x2c3c495580",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x46b73ef6e2160ee2c3a7ec943cf17bb3ee25fc4ef9aa6b74713aa4363ddfe4a5",
+        "created_at": "0x1a253463fb1",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-08T03:01:15.040Z",
+  "verdict": "RECORDED: real UI flow settled on CKB testnet (sale + 1% fee)"
+}

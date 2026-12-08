@@ -257,3 +257,68 @@ Next: 9 Dec product polish (pause/resume proof, error states, mobile),
 review window, submit 17 Dec. Escalation checkpoint 10 Dec 12:00 WITA
 is **cleared** — the core settled on 8 Dec.
 
+
+---
+
+## Demo video — 8 Dec 2026 (Mas's order 10:50 WITA, pulled forward from 13–14 Dec)
+
+**Final video: `demo/fiber-paylink-demo.mp4`** — 1:59, 1280×800, silent with
+text captions, 4.4 MB. Recorded through the real UI (typed product, clicked
+Create link, clicked Pay) in three role windows (merchant / buyer / platform)
+against the PayLink LSP on CKB testnet. No mock anywhere in the flow; node
+boot and channel setup happened before recording (channels were already
+ChannelReady), everything shown settling settles live during the take.
+Recorder: `scripts-video-demo.mjs` (CDP screencast + caption overlays),
+cards: `scripts-video-cards.mjs`, assembly: `scripts-video-assemble.sh`.
+Machine-readable trail: `demo/video-evidence.json`.
+
+Flow on camera (take 4, the shipped take): merchant creates link
+"Sesi Mentoring Bisnis Online" (8 CKB) → buyer opens the link, product and
+price first → buyer pays → receipt "Paid ✓" with payment hash → merchant
+dashboard flips the link to paid (5 sales · 65 CKB received) → platform
+issues the 1% fee invoice → merchant link shows `fee 1%: paid`.
+
+Settlement proof for the take on camera (all re-verified after recording
+against the LSP's `list_channels` and the CKB RPC):
+
+- Sale payment hash `0xd833d81d2db20ce38f52c8e791ea800454f2f56b8efdd6a2e0d7c27740b5b177`,
+  preimage `0xfd3a091ed03821b38833baa55633b8955b22ad078f0a94ca369abe3e3852bfbf`,
+  status **Success**, routing fee 0.008 CKB.
+- 1% fee payment hash `0xece4352a8acf9d7dfd801d7feb2290f1ae4e6b544d3bb6fbcae3ab4739ae6313`
+  (0.08 CKB), settled Paid on the platform node.
+- Balance deltas across the take reconcile exactly: merchant channel
+  1456.42943 → 1464.34935 CKB (+8 sale, −0.08 fee, −0.00008 routing);
+  buyer 1342.943 → 1334.935 (−8 −0.008); platform 400.57 → 400.65 (+0.08).
+- Channel funding txs shown on the closing card, all `committed` on Pudge:
+  merchant `0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e33`,
+  buyer `0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3`,
+  platform `0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f`
+  (https://pudge.explorer.nervos.org/transaction/<tx>).
+
+Takes and honesty notes:
+
+- Take 1 (Template Toko Online, 15 CKB) settled the sale but the recorder
+  matched the morning's fee invoice and left the 1% fee pending; the fee was
+  then settled for real before take 2 (fee hash
+  `0x328aa663c4d74bda77…` on the platform link) and take 1 was discarded.
+  Evidence kept: `demo/video-evidence-take1.json`.
+- Take 2 was discarded for a caption badge overlapping the page title;
+  take 3 for a visible float artifact in the sales total
+  (`0.44999999999999996 CKB`), fixed in `SellerDashboard.tsx`
+  (`parseFloat(totalSales.toFixed(2))`) before take 4. Evidence kept:
+  `demo/video-evidence-take2.json`, `demo/video-evidence-take3.json`.
+  Every discarded take's sale and fee settled for real on testnet — the
+  dashboard history in the final video (5 sales · 65 CKB) is those sales.
+- Working-vs-mocked: **fully working**. The only programmatic step is the
+  merchant's fee payment, triggered via the same `payFee` action the code
+  exposes (the merchant UI has no fee button yet — fee settlement is a
+  platform-side step after each sale; adding a visible fee action is a
+  9 Dec polish item). The demo runs on localhost pre-deploy; the final
+  submission video will be re-recorded on the hosted URL at deploy
+  (13–14 Dec) so judges see the public link.
+- LSP restart note: the fnn LSP's `FIBER_SECRET_KEY_PASSWORD` from the
+  morning run was not recorded; the encrypted `ckb/key` was restored from
+  the raw testnet key held in `~/workspace/frantic-and-agents/` (address
+  re-derived and matched before restore), re-encrypted under a new
+  password stored at `~/workspace/frantic-and-agents/fiber-lsp-password.txt`
+  (chmod 600). Same key, same identity, channels uninterrupted.

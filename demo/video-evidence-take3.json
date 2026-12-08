@@ -1,0 +1,335 @@
+{
+  "run": "demo video recording 8 Dec 2026 (LSP hub, real UI clicks)",
+  "startedAt": "2026-12-08T03:07:29.886Z",
+  "product": "Paket Konsultasi Jualan Online",
+  "priceCkb": 12,
+  "feeCkb": 0.12,
+  "segments": [
+    {
+      "name": "01-merchant-create",
+      "frames": 90,
+      "durationSec": 25.587
+    },
+    {
+      "name": "02-buyer-pay",
+      "frames": 13,
+      "durationSec": 26.304
+    },
+    {
+      "name": "03-merchant-sale",
+      "frames": 79,
+      "durationSec": 16.366
+    },
+    {
+      "name": "04a-platform-fee-link",
+      "frames": 39,
+      "durationSec": 9.789
+    },
+    {
+      "name": "04b-merchant-fee-paid",
+      "frames": 29,
+      "durationSec": 10.237
+    }
+  ],
+  "sellerChannelsBefore": [
+    {
+      "id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "local": "0x21a22faff8",
+      "remote": "0x2b3358b408"
+    },
+    {
+      "id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "local": "0x2098a67800",
+      "remote": "0x0"
+    }
+  ],
+  "buyerChannelsBefore": [
+    {
+      "id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+      "local": "0x1f8c2940e0",
+      "remote": "0x2d495f2320"
+    },
+    {
+      "id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+      "local": "0x2098a67800",
+      "remote": "0x0"
+    }
+  ],
+  "platformChannelsBefore": [
+    {
+      "id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+      "local": "0x952de3540",
+      "remote": "0x2c3a3346c0"
+    }
+  ],
+  "link": {
+    "id": "ed159575",
+    "paymentHash": "0xed159575cdb2894052d05bef880843288a35d446093c7f3f7fc3749f2cbe1731",
+    "invoice": "fibt12000000001peg6u5d34cwgfw0pmm6vkn057rx62a43r0f97vp74z3y8drd2dp4m3usa0kngwt85g496esu6s5jywweezgelw8eel8tacpthn5ckghvh95hc43ptnaqf45u7g9fvszuq4v6q045jcax6vufp74j24fkc5sarzx5337fr0ylyrelzf9wxdn7ljj8sy0rmtq2mphw6enanjh7kau4de6aykrcgtr4l6kxk7ejr7k95yqjtltk26znasdaz9j9t3hffwskqaprr5kw6h82fkxuq437zhv62n4039juzf6d4z8txswyvle2rgjcz09u9a6lzfw5zt3m9lg3s5m63grmhn9uwkcwnrdfax40qtzk8eqsqnxp93s"
+  },
+  "payUrl": "http://localhost:4173/#/pay?invoice=fibt12000000001peg6u5d34cwgfw0pmm6vkn057rx62a43r0f97vp74z3y8drd2dp4m3usa0kngwt85g496esu6s5jywweezgelw8eel8tacpthn5ckghvh95hc43ptnaqf45u7g9fvszuq4v6q045jcax6vufp74j24fkc5sarzx5337fr0ylyrelzf9wxdn7ljj8sy0rmtq2mphw6enanjh7kau4de6aykrcgtr4l6kxk7ejr7k95yqjtltk26znasdaz9j9t3hffwskqaprr5kw6h82fkxuq437zhv62n4039juzf6d4z8txswyvle2rgjcz09u9a6lzfw5zt3m9lg3s5m63grmhn9uwkcwnrdfax40qtzk8eqsqnxp93s&item=Paket+Konsultasi+Jualan+Online&amount=12&merchant=Mas+Boy+Store&hash=0xed159575cdb2894052d05bef880843288a35d446093c7f3f7fc3749f2cbe1731&hub=026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc&chan=0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+  "payment": {
+    "payment_hash": "0xed159575cdb2894052d05bef880843288a35d446093c7f3f7fc3749f2cbe1731",
+    "payment_preimage": "0x43f46ff8e7cc6a85ee7c922b0abe036d876a34ace97e6b9b79d4ce10b50592ed",
+    "status": "Success",
+    "created_at": "0x1a253a14b27",
+    "last_updated_at": "0x1a253a14cdf",
+    "fee": "0x124f80"
+  },
+  "buyerChannelsAfter": [
+    {
+      "channel_id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x1f8c2940e0",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2d495f2320",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0x30b5621954f8f58cd9ddde667f45b1ce336fac637791e57053cac56b7535448f",
+      "created_at": "0x1a25340c898",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec300000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [
+        {
+          "id": "0x0",
+          "amount": "0x597f1260",
+          "payment_hash": "0x9b375ef8cdd74cc8cceb75bbce3711bfe80ccae07c2ea8d1910f37925d832010",
+          "expiry": "0x1a25b08bdff",
+          "status": {
+            "Outbound": "RemoveAckConfirmed"
+          }
+        }
+      ],
+      "latest_commitment_transaction_hash": "0x1dd1fb9c69663f53e9c1e384c63eb39ab540c0d93b6e8f3fe7c7fdeab4c77839",
+      "created_at": "0x1a253355f8e",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "sale": {
+    "id": "ed159575",
+    "item": "Paket Konsultasi Jualan Online",
+    "priceCkb": 12,
+    "invoice": "fibt12000000001peg6u5d34cwgfw0pmm6vkn057rx62a43r0f97vp74z3y8drd2dp4m3usa0kngwt85g496esu6s5jywweezgelw8eel8tacpthn5ckghvh95hc43ptnaqf45u7g9fvszuq4v6q045jcax6vufp74j24fkc5sarzx5337fr0ylyrelzf9wxdn7ljj8sy0rmtq2mphw6enanjh7kau4de6aykrcgtr4l6kxk7ejr7k95yqjtltk26znasdaz9j9t3hffwskqaprr5kw6h82fkxuq437zhv62n4039juzf6d4z8txswyvle2rgjcz09u9a6lzfw5zt3m9lg3s5m63grmhn9uwkcwnrdfax40qtzk8eqsqnxp93s",
+    "paymentHash": "0xed159575cdb2894052d05bef880843288a35d446093c7f3f7fc3749f2cbe1731",
+    "status": "paid",
+    "createdAt": "2026-12-08T03:08:36.610Z",
+    "paidAt": "2026-12-08T03:10:13.156Z",
+    "feeStatus": "pending"
+  },
+  "sellerChannelsAfterSale": [
+    {
+      "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x21e9b63bf8",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2aebd22808",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0x47adbca8f236876eaca840e8eb63de0eb82ff307af5c8dd4fc1b5ab0a2b1bd5e",
+      "created_at": "0x1a2533bc79d",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+      "created_at": "0x1a253355ef2",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "feeInvoice": {
+    "ok": true,
+    "id": "f47890c9",
+    "invoice": "fibt120000001pcv7vx0fwe2gfw0pmm6vk89szkw9le9ygz6tucyqhhhkm7hjzkz8zrrgxun4wh77fve78wdjm0d0ptx66hqkq0gagcuycxczlalstjyjsm204gl9fv8vu3vkd99q7l0dgx99gdfeh9uckls3w7e4nekalj3kv2zxde8w5e0l40s0k9mjn6xlcvtk8l3208pdlt5d3wqyg8sszghnyrmxqflhuz77awxwf543yyl3rp39lkt9p3jeng2zlj3sqapvte2py8knu46gackp43vgespsghp83edd8qwvq9z3c0fpg2l7pwplcrktftlp9nkku7n9skheyt4mhp937gvplru8xerdhxcpfhfgpxprvxc",
+    "paymentHash": "0xf47890c92ff833273ed1ddf352f4332441a17193cfc0aede6b54d7f9b3bdac82"
+  },
+  "feePlatformSide": {
+    "id": "f47890c9",
+    "item": "PayLink platform fee 1%",
+    "priceCkb": 0.12,
+    "invoice": "fibt120000001pcv7vx0fwe2gfw0pmm6vk89szkw9le9ygz6tucyqhhhkm7hjzkz8zrrgxun4wh77fve78wdjm0d0ptx66hqkq0gagcuycxczlalstjyjsm204gl9fv8vu3vkd99q7l0dgx99gdfeh9uckls3w7e4nekalj3kv2zxde8w5e0l40s0k9mjn6xlcvtk8l3208pdlt5d3wqyg8sszghnyrmxqflhuz77awxwf543yyl3rp39lkt9p3jeng2zlj3sqapvte2py8knu46gackp43vgespsghp83edd8qwvq9z3c0fpg2l7pwplcrktftlp9nkku7n9skheyt4mhp937gvplru8xerdhxcpfhfgpxprvxc",
+    "paymentHash": "0xf47890c92ff833273ed1ddf352f4332441a17193cfc0aede6b54d7f9b3bdac82",
+    "status": "paid",
+    "createdAt": "2026-12-08T03:10:49.119Z",
+    "paidAt": "2026-12-08T03:10:57.905Z",
+    "feeStatus": "pending"
+  },
+  "fee": {
+    "id": "ed159575",
+    "item": "Paket Konsultasi Jualan Online",
+    "priceCkb": 12,
+    "invoice": "fibt12000000001peg6u5d34cwgfw0pmm6vkn057rx62a43r0f97vp74z3y8drd2dp4m3usa0kngwt85g496esu6s5jywweezgelw8eel8tacpthn5ckghvh95hc43ptnaqf45u7g9fvszuq4v6q045jcax6vufp74j24fkc5sarzx5337fr0ylyrelzf9wxdn7ljj8sy0rmtq2mphw6enanjh7kau4de6aykrcgtr4l6kxk7ejr7k95yqjtltk26znasdaz9j9t3hffwskqaprr5kw6h82fkxuq437zhv62n4039juzf6d4z8txswyvle2rgjcz09u9a6lzfw5zt3m9lg3s5m63grmhn9uwkcwnrdfax40qtzk8eqsqnxp93s",
+    "paymentHash": "0xed159575cdb2894052d05bef880843288a35d446093c7f3f7fc3749f2cbe1731",
+    "status": "paid",
+    "createdAt": "2026-12-08T03:08:36.610Z",
+    "paidAt": "2026-12-08T03:10:13.156Z",
+    "feeStatus": "paid",
+    "feeCkb": 0.12,
+    "feePaymentHash": "0xf47890c92ff833273ed1ddf352f4332441a17193cfc0aede6b54d7f9b3bdac82"
+  },
+  "sellerChannelsAfterFee": [
+    {
+      "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x21e8fef218",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2aec8971e8",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0x5862e833695efb627e30363434631bbc9e8b487e7eaff6baccb7369c23064cfd",
+      "created_at": "0x1a2533bc79d",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+      "created_at": "0x1a253355ef2",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "platformAfter": {
+    "links": [
+      {
+        "id": "f47890c9",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.12,
+        "invoice": "fibt120000001pcv7vx0fwe2gfw0pmm6vk89szkw9le9ygz6tucyqhhhkm7hjzkz8zrrgxun4wh77fve78wdjm0d0ptx66hqkq0gagcuycxczlalstjyjsm204gl9fv8vu3vkd99q7l0dgx99gdfeh9uckls3w7e4nekalj3kv2zxde8w5e0l40s0k9mjn6xlcvtk8l3208pdlt5d3wqyg8sszghnyrmxqflhuz77awxwf543yyl3rp39lkt9p3jeng2zlj3sqapvte2py8knu46gackp43vgespsghp83edd8qwvq9z3c0fpg2l7pwplcrktftlp9nkku7n9skheyt4mhp937gvplru8xerdhxcpfhfgpxprvxc",
+        "paymentHash": "0xf47890c92ff833273ed1ddf352f4332441a17193cfc0aede6b54d7f9b3bdac82",
+        "status": "paid",
+        "createdAt": "2026-12-08T03:10:49.119Z",
+        "paidAt": "2026-12-08T03:10:57.905Z",
+        "feeStatus": "pending"
+      },
+      {
+        "id": "3df410a2",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.2,
+        "invoice": "fibt200000001pcv7vx0fwe2gfw0pmm6vkwsnkalfppnf48l97d558ccrfkrwavjh2d4hv9wxcu540mm7frj9cgx2nhge7q9tp4cyrkyjlud84ghm7kpa3vjqm2fn6awn76ra9dkkys8n8727jgggpx56t6muwp6j7u2kfug3lh82fu9v9fzx7marptdjnn36kw6tk7cx55tkhtcqfx5n40nc9p4j2z2z29xzve5hd9lv4nzmw4xs7d6dxgnvwrgzghp9erf5qgefn9zqr542hlu2ypmajhg4jgl0gkgvsu07q307kzknjcqt4wqpsv2xhh8lr97kf9hlexfxnhl5yqe9kqfmuqxpx988qfzc04majkpgqj5ykvy",
+        "paymentHash": "0x3df410a2fb6df8ccd692151bc70ae244392e05af51d732ae778536ec4a9d4ac0",
+        "status": "paid",
+        "createdAt": "2026-12-08T03:05:21.759Z",
+        "paidAt": "2026-12-08T03:05:32.932Z",
+        "feeStatus": "pending"
+      },
+      {
+        "id": "328aa663",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.15,
+        "invoice": "fibt150000001pcv7vx0fwe2gfw0pmm6vke7kgqup7xgd23cdw0y3jlhcal87w2zfa5fztmnznlgj4pqju66pe2cz70fgkxskn96qtay8xumafz8ghfm4t9tn8pyerd7v727er7sy29v6ghvrlwyar6wd4ty97er29v4nqjmcfuggwr5xfg7vzyvpph3d2xgl0eedft0m8wk32dnat0aqnu08jqmz2tprrwkv46v6d6njp3t7ychpycqceey8r3xh4vtv39caev7f4amt0q68u0flwhv6ds73akc93h7u0v7cty9jsv8j9rl8ak3g4l2x4aedktua7sywd6qpknmaqnppesctyw6wy6jsm7ljlk7evgqd0rkww",
+        "paymentHash": "0x328aa663c4d74bda772725d3753662ef0d7547c41474f567a879b58a10e0384a",
+        "status": "paid",
+        "createdAt": "2026-12-08T03:01:00.730Z",
+        "paidAt": "2026-12-08T03:02:47.930Z",
+        "feeStatus": "pending"
+      },
+      {
+        "id": "0c748e53",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.1,
+        "invoice": "fibt100000001pcv7vx0fwe2gfw0pmm6vk2wszfq7qs22z7vuc7gs3p0py6ekkc4ragf5qrvjqszt8arjr43qda9jej8vnadkxy7q5tug0mzw82e4mnq27rx976ajpzky75su4slyd2gk86qnugxla47ple2rkaqu43v8n6864t384jn7lf5352rg9s2637a7sf4s74cr9hd96lkcdpvup4sg52cclfdzxe6gq7lfcsm4rpn32trtjzulum94lpktwtxwm555jwrnjl4pqnu9ysmud0vpn9xgnlrj4fxcqm7xeghtzarf4k67uez06yjzfejmlkrrmfv7zfvc9snzp9wm6ng75r4m6glc2dlsc6sepsp6fxsnh",
+        "paymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971",
+        "status": "paid",
+        "createdAt": "2026-12-08T01:31:42.518Z",
+        "paidAt": "2026-12-08T01:31:51.223Z",
+        "feeStatus": "pending"
+      }
+    ],
+    "channels": [
+      {
+        "channel_id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f00000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x953955040",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x2c397c2bc0",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x257b07ed1188cdf4f7c753ab68bd9664c8ed2c0c07098bf35ed3d30ff7f8cb3a",
+        "created_at": "0x1a253463fb1",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-08T03:11:11.440Z",
+  "verdict": "RECORDED: real UI flow settled on CKB testnet (sale + 1% fee)"
+}

@@ -20,6 +20,12 @@ Built for the Fiber Network "Show Me the Use Case" Product Hackathon
 $20,000 paid in CKB equivalent; payout in CKB with no KYC (confirmed by
 the organizer, 7 Dec 2026).
 
+**▶ Watch the 2-minute demo:**
+[fiber-paylink-demo.mp4](demo/fiber-paylink-demo.mp4) — a real
+CKB-testnet sale (8 CKB) recorded through the UI, then the 1% platform
+fee (0.08 CKB) settling as its own Fiber payment. Transaction hashes
+and balances are in [`demo/video-evidence.json`](demo/video-evidence.json).
+
 ## Who it is for
 
 The first user we designed for is a small Indonesian digital seller — an
@@ -145,6 +151,9 @@ https://pudge.explorer.nervos.org.
 
 Every claim above is tied to a reproducible artifact:
 
+- [`demo/fiber-paylink-demo.mp4`](demo/fiber-paylink-demo.mp4) — the
+  2-minute demo recording (real testnet sale + 1% fee through the UI),
+  with hashes in `demo/video-evidence.json`.
 - `BUILD-LOG.md` — dated build record with transaction hashes and
   explorer links for each milestone.
 - `evidence/` — machine-readable E2E results (channel outpoints,

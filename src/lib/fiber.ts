@@ -96,6 +96,12 @@ export async function startNode(identity: Identity): Promise<RunningNode> {
   config.setIn(['fiber', 'bootnode_addrs'], peers)
   // String, not boolean: failsafe schema cannot serialize JS booleans.
   config.setIn(['fiber', 'announce_listening_addr'], 'false')
+  // A locally-hosted LSP announces private (127.0.0.1) addresses; without
+  // this, gossip policy rejects its announcements and pathfinding never
+  // learns its channels. Public hubs are unaffected.
+  if (peers.some((p) => p.includes('127.0.0.1'))) {
+    config.setIn(['fiber', 'announce_private_addr'], 'true')
+  }
   await fiber.start(
     config.toString({ lineWidth: 0 }),
     fiberKey,
@@ -251,6 +257,12 @@ export async function ensureHubChannel(
       const { temporaryChannelId } = await openChannelToHub(node, fundingCkb)
       onProgress(`Channel opening started (temporary id ${temporaryChannelId.slice(0, 18)}…)`)
       opened = true
+    } else if (opened && lastState !== '') {
+      // A channel existed and then vanished (abandoned negotiation, e.g.
+      // hub could not fund its side). Re-open instead of waiting forever.
+      onProgress('Channel negotiation was abandoned — re-opening…')
+      opened = false
+      lastState = ''
     }
     await sleep(5000)
   }
@@ -321,7 +333,10 @@ export async function parseInvoice(node: RunningNode, invoiceAddress: string) {
   return node.fiber.parseInvoice({ invoice: invoiceAddress })
 }
 
-/** Pay an invoice and poll until the payment settles or fails. */
+/** Pay an invoice and poll until the payment settles or fails.
+ *  Route building can transiently fail right after a channel opens
+ *  (graph gossip + liquidity updates take a few seconds to propagate),
+ *  so sendPayment is retried for up to 3 minutes before giving up. */
 export async function payInvoice(
   node: RunningNode,
   invoiceAddress: string,
@@ -331,7 +346,29 @@ export async function payInvoice(
   const parsed = await parseInvoice(node, invoiceAddress)
   const paymentHash = parsed.invoice.data.payment_hash
   onProgress(`Sending payment for invoice ${paymentHash.slice(0, 18)}…`)
-  let payment = await node.fiber.sendPayment({ invoice: invoiceAddress })
+  let payment: GetPaymentCommandResult | null = null
+  const routeDeadline = Date.now() + 3 * 60_000
+  for (;;) {
+    try {
+      payment = await node.fiber.sendPayment({ invoice: invoiceAddress })
+      break
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e)
+      if (!/no path|route/i.test(message)) throw e
+      // Graph pathfinding can miss a freshly-opened channel while gossip
+      // settles. The payment link carries a route hint (hub + merchant
+      // channel), so build the route explicitly — the same technique
+      // Lightning route hints use.
+      const hinted = await tryHintedRoute(node, invoiceAddress, onProgress).catch(() => null)
+      if (hinted) {
+        payment = hinted
+        break
+      }
+      if (Date.now() >= routeDeadline) throw e
+      onProgress('Route not ready yet (graph syncing) — retrying in 10s…')
+      await sleep(10_000)
+    }
+  }
   onProgress(`Payment status: ${payment.status}`)
   const deadline = Date.now() + timeoutMs
   while (payment.status !== 'Success' && payment.status !== 'Failed' && Date.now() < deadline) {
@@ -340,6 +377,48 @@ export async function payInvoice(
     onProgress(`Payment status: ${payment.status}`)
   }
   return payment
+}
+
+export interface RouteHint {
+  hubPubkey: string
+  merchantChannelOutpoint: string
+}
+
+let activeRouteHint: RouteHint | null = null
+
+/** Set by the pay page from the payment link's route hint. */
+export function setRouteHint(hint: RouteHint | null): void {
+  activeRouteHint = hint
+}
+
+/**
+ * Build an explicit buyer -> hub -> merchant route from the link's route
+ * hint and pay with it. Returns null when no hint is available or the
+ * explicit route cannot be built.
+ */
+async function tryHintedRoute(
+  node: RunningNode,
+  invoiceAddress: string,
+  onProgress: (line: string) => void,
+): Promise<GetPaymentCommandResult | null> {
+  if (!activeRouteHint) return null
+  const parsed = await parseInvoice(node, invoiceAddress)
+  const payee = parsed.invoice.data.attrs.find(
+    (a): a is { PayeePublicKey: string } => 'PayeePublicKey' in a,
+  )?.PayeePublicKey
+  if (!payee || !parsed.invoice.amount) return null
+  const channels = await listChannels(node)
+  const hubChannel = findChannel(channels, activeRouteHint.hubPubkey)
+  if (!hubChannel || !isChannelReady(hubChannel)) return null
+  onProgress('Graph route unavailable — using the link route hint (hub → merchant)…')
+  const built = await node.fiber.buildRouter({
+    amount: parsed.invoice.amount,
+    hops_info: [
+      { pubkey: activeRouteHint.hubPubkey, channel_outpoint: hubChannel.channel_outpoint },
+      { pubkey: payee, channel_outpoint: activeRouteHint.merchantChannelOutpoint as `0x${string}` },
+    ],
+  })
+  return node.fiber.sendPaymentWithRouter({ invoice: invoiceAddress, router: built.router_hops })
 }
 
 /** Poll an invoice until it reaches the wanted status (or timeout). */

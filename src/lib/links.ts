@@ -10,6 +10,11 @@ export interface PaymentLinkData {
   amountCkb: number
   merchant: string
   paymentHash?: string
+  /** Route hint: hub pubkey + merchant's channel outpoint to that hub.
+   *  Lets the buyer's node build an explicit route even before gossip
+   *  has propagated the merchant's channel (Lightning-style hint). */
+  hubPubkey?: string
+  merchantChannelOutpoint?: string
 }
 
 export function buildPaymentLink(data: PaymentLinkData): string {
@@ -20,6 +25,8 @@ export function buildPaymentLink(data: PaymentLinkData): string {
     merchant: data.merchant,
   })
   if (data.paymentHash) params.set('hash', data.paymentHash)
+  if (data.hubPubkey) params.set('hub', data.hubPubkey)
+  if (data.merchantChannelOutpoint) params.set('chan', data.merchantChannelOutpoint)
   // Keep harness overrides (?rpc=&peer=) out of shared links: production
   // links always use the default public endpoints.
   return `${window.location.origin}${window.location.pathname}#/pay?${params.toString()}`
@@ -40,5 +47,7 @@ export function parsePaymentLink(): PaymentLinkData | null {
     amountCkb: Number(get('amount') ?? '0'),
     merchant: get('merchant') ?? 'Merchant',
     paymentHash: get('hash') ?? undefined,
+    hubPubkey: get('hub') ?? undefined,
+    merchantChannelOutpoint: get('chan') ?? undefined,
   }
 }

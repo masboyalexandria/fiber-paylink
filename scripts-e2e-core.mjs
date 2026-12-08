@@ -10,9 +10,16 @@ import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 const CHROME = `${process.env.HOME}/.cache/puppeteer/chrome/linux-157.0.8103.50/chrome-linux64/chrome`;
 const BASE = process.env.PAYLINK_BASE ?? "http://localhost:4173";
 const RPC = "http://127.0.0.1:19002/";
+// Hub: PayLink LSP (local fnn v0.10.1). The public hub (thrall) accepts
+// channels with zero acceptor funding, so a merchant gets no inbound
+// liquidity there and payments cannot route (proven 8 Dec, see
+// evidence/2026-12-08-core-e2e-thrall-attempt.json). Our LSP auto-accepts
+// with 2,000 CKB funding — the product's liquidity backend.
 const PEER =
-  "/ip4/127.0.0.1/tcp/19001/ws/p2p/Qmes1EBD4yNo9Ywkfe6eRw9tG1nVNGLDmMud1xJMsoYFKy";
-const OVERRIDES = `rpc=${encodeURIComponent(RPC)}&peer=${encodeURIComponent(PEER)}`;
+  "/ip4/127.0.0.1/tcp/8229/ws/p2p/QmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC";
+const HUB = "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc";
+const OVERRIDES = `rpc=${encodeURIComponent(RPC)}&peer=${encodeURIComponent(PEER)}&hub=${HUB}`;
+const EVIDENCE_OUT = process.env.EVIDENCE_OUT ?? "evidence/2026-12-08-core-e2e.json";
 const FUNDING_CKB = 1500;
 const PRICE_CKB = 10;
 
@@ -21,9 +28,9 @@ const identities = JSON.parse(
 ).identities;
 
 const evidence = {
-  run: "core-e2e 8 Dec 2026",
+  run: "core-e2e 8 Dec 2026 (LSP hub)",
   startedAt: new Date().toISOString(),
-  hub: "thrall.fiber.channel (public testnet node, via VM relay)",
+  hub: "PayLink LSP — local fnn v0.10.1 (pubkey 026e838f…bffc, auto-accept funding 2000 CKB)",
   steps: [],
   screenshots: [],
 };
@@ -166,12 +173,17 @@ try {
   record("payment link created", { link });
 
   // ---- Buyer pays through the product page ------------------------------
+  const merchantChan = await seller.page.evaluate(() =>
+    window.__paylink.channels.find((c) => c.state.state_name === "ChannelReady"),
+  );
   const payParams = new URLSearchParams({
     invoice: link.invoice,
     item: link.item,
     amount: String(link.priceCkb),
     merchant: "Mas Boy Store",
     hash: link.paymentHash,
+    hub: HUB,
+    chan: merchantChan.channel_outpoint,
   });
   const payUrl = `${BASE}/?autostart=1&${OVERRIDES}#/pay?${payParams.toString()}`;
   await buyer.page.goto(payUrl, { waitUntil: "networkidle2", timeout: 120000 });
@@ -289,7 +301,7 @@ try {
   }
 } finally {
   mkdirSync("evidence", { recursive: true });
-  writeFileSync("evidence/2026-12-08-core-e2e.json", JSON.stringify(evidence, null, 2));
+  writeFileSync(EVIDENCE_OUT, JSON.stringify(evidence, null, 2));
   console.log(`\nEvidence written. Verdict: ${evidence.verdict}`);
   for (const ctx of [seller, buyer, platform]) {
     if (ctx?.browser) await ctx.browser.close().catch(() => {});

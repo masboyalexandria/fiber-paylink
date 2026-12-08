@@ -1,0 +1,346 @@
+{
+  "run": "core-e2e 8 Dec 2026 (LSP hub)",
+  "startedAt": "2026-12-08T01:28:58.549Z",
+  "hub": "PayLink LSP — local fnn v0.10.1 (pubkey 026e838f…bffc, auto-accept funding 2000 CKB)",
+  "steps": [
+    {
+      "step": "merchant node booted",
+      "at": "2026-12-08T01:29:22.493Z",
+      "ok": true,
+      "pubkey": "03bcb0561b8b134051831ad96fd70e90103af99ac5374768172d78a822359aab01",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad",
+      "ckbBalance": 999.9999768
+    },
+    {
+      "step": "buyer node booted",
+      "at": "2026-12-08T01:29:22.496Z",
+      "ok": true,
+      "pubkey": "033220a31a1d9987faeb84182505147554d838ebeeec347daf927d7a01b9a2659e",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvth5cded2f6486ez4fhezhcmuke0yec8snt9ung",
+      "ckbBalance": 1499.99998144
+    },
+    {
+      "step": "merchant channel ready",
+      "at": "2026-12-08T01:29:27.513Z",
+      "channel": {
+        "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x2c3ce1ec00",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0xd5bb89816fbd7ee83eaa26d5fcf34cffdcfbc7d87b8476c490aaccae6a974b16",
+        "created_at": "0x1a2533bc79d",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "buyer channel ready",
+      "at": "2026-12-08T01:29:27.514Z",
+      "channel": {
+        "channel_id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a300000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x2c3ce1ec00",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x22240e5080b62d5c9b6e40bf3203f38a43c914c9980ae92a97c274149bdd7072",
+        "created_at": "0x1a25340c898",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "payment link created",
+      "at": "2026-12-08T01:29:32.661Z",
+      "link": {
+        "id": "79081d2d",
+        "item": "Ebook: Panduan Jualan Digital",
+        "priceCkb": 10,
+        "invoice": "fibt10000000001peymvjde5cjgfw0pnm6vk3fz5965tpen3nnnlv9r9402jjds06frc7a6t26khrz5dwhquggw4yvw0hv30cn3vt5kr544gtueqeax6afqtszlp4q464yl09sv7ke2v730jrhlxxnnayegvscnqcuwqer32n6ux5zlvqtd6t3qehdptmcudg004htvz5r2lathre05gjdlqlz7v7mnfk46kxqttgprqefx36jvmeth70slmelxz98jqdyz7g7hd462cdunyj9yz7szrh9sywhevd7fssktlgzzftkxdlt644v603hsvk7c9ag4nkmp0lu9n8x0mvt07nd3cqhk7z4l94hvys5vcxw0vs0n4fugqpp7w0x",
+        "paymentHash": "0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6",
+        "status": "active",
+        "createdAt": "2026-12-08T01:29:27.664Z"
+      }
+    },
+    {
+      "step": "buyer payment settled",
+      "at": "2026-12-08T01:30:34.066Z",
+      "payment": {
+        "payment_hash": "0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6",
+        "payment_preimage": "0x2f84afab042542ad5d6a45443231ba526ae9c64b4e37d802ff1cabcfdaf89e36",
+        "status": "Success",
+        "created_at": "0x1a253460b50",
+        "last_updated_at": "0x1a253460cd2",
+        "fee": "0xf4240"
+      }
+    },
+    {
+      "step": "merchant recorded sale",
+      "at": "2026-12-08T01:30:34.145Z",
+      "ok": true,
+      "link": {
+        "id": "79081d2d",
+        "item": "Ebook: Panduan Jualan Digital",
+        "priceCkb": 10,
+        "invoice": "fibt10000000001peymvjde5cjgfw0pnm6vk3fz5965tpen3nnnlv9r9402jjds06frc7a6t26khrz5dwhquggw4yvw0hv30cn3vt5kr544gtueqeax6afqtszlp4q464yl09sv7ke2v730jrhlxxnnayegvscnqcuwqer32n6ux5zlvqtd6t3qehdptmcudg004htvz5r2lathre05gjdlqlz7v7mnfk46kxqttgprqefx36jvmeth70slmelxz98jqdyz7g7hd462cdunyj9yz7szrh9sywhevd7fssktlgzzftkxdlt644v603hsvk7c9ag4nkmp0lu9n8x0mvt07nd3cqhk7z4l94hvys5vcxw0vs0n4fugqpp7w0x",
+        "paymentHash": "0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6",
+        "status": "paid",
+        "createdAt": "2026-12-08T01:29:27.664Z",
+        "paidAt": "2026-12-08T01:30:29.942Z",
+        "feeStatus": "pending"
+      },
+      "channels": [
+        {
+          "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20d4414200",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x2c01472200",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x25e0113b89b08a24fbd699728d7e2c29b35c54a6084408a04a7e4a867083bf2d",
+          "created_at": "0x1a2533bc79d",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+          "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x2098a67800",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+          "created_at": "0x1a253355ef2",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        }
+      ]
+    },
+    {
+      "step": "platform channel ready",
+      "at": "2026-12-08T01:31:42.504Z",
+      "channel": {
+        "channel_id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f00000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x9502f9000",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x2c3ce1ec00",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x70788888ee50213a77ecc41826ed95f26d38dc29c3e6e2dab4d93d36a8975fd8",
+        "created_at": "0x1a253463fb1",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "fee invoice created",
+      "at": "2026-12-08T01:31:47.514Z",
+      "feeLink": {
+        "id": "0c748e53",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.1,
+        "invoice": "fibt100000001pcv7vx0fwe2gfw0pmm6vk2wszfq7qs22z7vuc7gs3p0py6ekkc4ragf5qrvjqszt8arjr43qda9jej8vnadkxy7q5tug0mzw82e4mnq27rx976ajpzky75su4slyd2gk86qnugxla47ple2rkaqu43v8n6864t384jn7lf5352rg9s2637a7sf4s74cr9hd96lkcdpvup4sg52cclfdzxe6gq7lfcsm4rpn32trtjzulum94lpktwtxwm555jwrnjl4pqnu9ysmud0vpn9xgnlrj4fxcqm7xeghtzarf4k67uez06yjzfejmlkrrmfv7zfvc9snzp9wm6ng75r4m6glc2dlsc6sepsp6fxsnh",
+        "paymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971",
+        "status": "active",
+        "createdAt": "2026-12-08T01:31:42.518Z"
+      }
+    },
+    {
+      "step": "platform fee settled",
+      "at": "2026-12-08T01:31:52.526Z",
+      "ok": true,
+      "link": {
+        "id": "0c748e53",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.1,
+        "invoice": "fibt100000001pcv7vx0fwe2gfw0pmm6vk2wszfq7qs22z7vuc7gs3p0py6ekkc4ragf5qrvjqszt8arjr43qda9jej8vnadkxy7q5tug0mzw82e4mnq27rx976ajpzky75su4slyd2gk86qnugxla47ple2rkaqu43v8n6864t384jn7lf5352rg9s2637a7sf4s74cr9hd96lkcdpvup4sg52cclfdzxe6gq7lfcsm4rpn32trtjzulum94lpktwtxwm555jwrnjl4pqnu9ysmud0vpn9xgnlrj4fxcqm7xeghtzarf4k67uez06yjzfejmlkrrmfv7zfvc9snzp9wm6ng75r4m6glc2dlsc6sepsp6fxsnh",
+        "paymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971",
+        "status": "paid",
+        "createdAt": "2026-12-08T01:31:42.518Z",
+        "paidAt": "2026-12-08T01:31:51.223Z",
+        "feeStatus": "pending"
+      },
+      "channels": [
+        {
+          "channel_id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f00000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x950c82680",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x2c3c495580",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x46b73ef6e2160ee2c3a7ec943cf17bb3ee25fc4ef9aa6b74713aa4363ddfe4a5",
+          "created_at": "0x1a253463fb1",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        }
+      ]
+    },
+    {
+      "step": "merchant after fee",
+      "at": "2026-12-08T01:31:52.527Z",
+      "links": [
+        {
+          "id": "79081d2d",
+          "item": "Ebook: Panduan Jualan Digital",
+          "priceCkb": 10,
+          "invoice": "fibt10000000001peymvjde5cjgfw0pnm6vk3fz5965tpen3nnnlv9r9402jjds06frc7a6t26khrz5dwhquggw4yvw0hv30cn3vt5kr544gtueqeax6afqtszlp4q464yl09sv7ke2v730jrhlxxnnayegvscnqcuwqer32n6ux5zlvqtd6t3qehdptmcudg004htvz5r2lathre05gjdlqlz7v7mnfk46kxqttgprqefx36jvmeth70slmelxz98jqdyz7g7hd462cdunyj9yz7szrh9sywhevd7fssktlgzzftkxdlt644v603hsvk7c9ag4nkmp0lu9n8x0mvt07nd3cqhk7z4l94hvys5vcxw0vs0n4fugqpp7w0x",
+          "paymentHash": "0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6",
+          "status": "paid",
+          "createdAt": "2026-12-08T01:29:27.664Z",
+          "paidAt": "2026-12-08T01:30:29.942Z",
+          "feeStatus": "paid",
+          "feeCkb": 0.1,
+          "feePaymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971"
+        },
+        {
+          "id": "24137c1b",
+          "item": "Ebook: Panduan Jualan Digital",
+          "priceCkb": 10,
+          "invoice": "fibt10000000001peymvjde5cjgfw0pnm6vkgzul4wwd7eruahr7vqwwl394slquchr3zeg8ptvdcmt2qvj74y27k9p8m2jlxfxyvsfpsg2jw9vvcwjt4k4qfqjmc5e2yyavphzey56p350ggk2533e7fvnvvsu6gkyy5mc3sm7ftdna6u9e9q5v36ndt4nkzftkl6lkpu3xn0g6p2rfkhn0zln9zfdpdrnh3n95h8f8ske7usc65dvs2d5zwhqqx3avy06u0g8va8s65msqznmn079slqlphdm6gl0qklqh4j8wl3qylh6quej45uzau8ktt3arm99z09hjewh6ze0fqsx4lqdpcddqcdtytanpkpk0qg5s88skycsqf379gv",
+          "paymentHash": "0x24137c1baa11998779d6197902b2d18de39baf2babad904f73acf9d5e03be16d",
+          "status": "active",
+          "createdAt": "2026-12-08T01:26:14.582Z"
+        },
+        {
+          "id": "436aad9c",
+          "item": "Ebook: Panduan Jualan Digital",
+          "priceCkb": 10,
+          "invoice": "fibt10000000001peymvjde5cjgfw0pnm6vknd7mn67tg9qsz7r50y4lh3ld9g9t7mcaxv54k3xvupgt4cvxcdtpfzs7wc0jzpfp37rrzfuglrfygcl0lu39uhfyhnd8x4vrlh73f0rjfapj0ften993u6xjw3n5478tgtksxw4vvd69zmxcgp5plrml6ezpf2pue4s9zczqu6k9xhnxtkfcletsy5qfhhnuclmsq60m7yqdrzas8cq7p7zu6ah2vhs9tgpfjl67sqqrjwp9d8kjln8tfskajeg88rlh4qucuhs43rg7yh048nyvtm2f3zmxeeqm3ursjwfzn56m6dlav3eca2s7qhxd6wpxdvpncxklxckavygp5e3f65",
+          "paymentHash": "0x436aad9c2981892d1517adefecdf3200363e076d9e0acd379bf316fcb21c9a9c",
+          "status": "active",
+          "createdAt": "2026-12-08T01:14:31.671Z"
+        }
+      ],
+      "channels": [
+        {
+          "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20d3a88470",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x2c01dfdf90",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x2d7a46a435673139c10a1b713b9a74d46533c9823fbe5a2d1c83af253dd1c4e9",
+          "created_at": "0x1a2533bc79d",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+          "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x2098a67800",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+          "created_at": "0x1a253355ef2",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        }
+      ]
+    },
+    {
+      "step": "failure case: double payment attempt",
+      "at": "2026-12-08T01:31:55.532Z",
+      "job": {
+        "done": true,
+        "ok": false,
+        "value": null,
+        "error": "ErrorObject { code: ServerError(-32000), message: \"InvalidParameter: Payment session already exists: Hash256(0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6) with payment session status: Success\", data: None }"
+      },
+      "buyer": {
+        "phase": "failed",
+        "payment": {
+          "payment_hash": "0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6",
+          "payment_preimage": "0x2f84afab042542ad5d6a45443231ba526ae9c64b4e37d802ff1cabcfdaf89e36",
+          "status": "Success",
+          "created_at": "0x1a253460b50",
+          "last_updated_at": "0x1a253460cd2",
+          "fee": "0xf4240"
+        },
+        "error": "ErrorObject { code: ServerError(-32000), message: \"InvalidParameter: Payment session already exists: Hash256(0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6) with payment session status: Success\", data: None }"
+      }
+    }
+  ],
+  "screenshots": [
+    "evidence/2026-12-08-merchant-channel.png",
+    "evidence/2026-12-08-buyer-product-page.png",
+    "evidence/2026-12-08-buyer-receipt.png",
+    "evidence/2026-12-08-merchant-sale.png"
+  ],
+  "finishedAt": "2026-12-08T01:31:55.532Z",
+  "verdict": "CORE PROVEN: channel + invoice + payment + fee settled on CKB testnet"
+}

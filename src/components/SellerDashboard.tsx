@@ -10,6 +10,7 @@ import {
   cancelInvoice,
   payInvoice,
   getCkbBalanceCkb,
+  getHubPubkey,
   fundingTxHash,
   pudgeTxUrl,
   hexToCkb,
@@ -394,6 +395,8 @@ export default function SellerDashboard() {
             amountCkb: link.priceCkb,
             merchant: merchantName,
             paymentHash: link.paymentHash,
+            hubPubkey: getHubPubkey(),
+            merchantChannelOutpoint: readyChannel?.channel_outpoint,
           })
           return (
             <div key={link.id} className="link-row">

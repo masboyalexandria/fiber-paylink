@@ -108,3 +108,152 @@ Channel + invoice + payment end-to-end (seller ↔ public node ↔ buyer),
 then payment links + dashboard, deploy (needs Mas's one-time Firebase
 login), demo video, submission texts, submit target 17 Dec — hard stop
 **19 Dec 07:59 WITA**.
+
+---
+
+## Core build — 8 Dec 2026 (cron `fiber-build-8des`)
+
+### 1. Campaign re-verified live (8 Dec 08:59–09:02 WITA, read-only)
+
+Full field list in `../SUBMISSION-FIELDS.md`. Corrections vs older notes:
+the final submission quest **"Share your project details" already exists**
+(15 subtasks, no dedicated repo/demo/video URL fields — links go in
+subtask 10 text); judging criteria on the page are **5** (Completeness &
+Functionality; Use Case & Market Potential; Innovation & Originality;
+Technical Quality; Presentation & Demo); prize text on the Overview reads
+1st $8,000 / 2nd $5,000 / 3rd $3,000 / Best Use Case $2,000 / Community
+Choice $2,000 (differs from the 4 Dec reading — page text is the current
+source, Rewards tab shows points only); registrations **108** (was 84).
+Deadline unchanged: **18 Dec 23:59 UTC = 19 Dec 07:59 WITA**, submit
+target 17 Dec. fiber-js latest is still **0.10.1** (0.11.0-rc2 on the
+`next` tag — staying on stable).
+
+### 2. Core payment path implemented (commit `ad6ed2a`)
+
+- `src/lib/fiber.ts`: channel lifecycle (`openChannel`, `listChannels`,
+  wait-for-`ChannelReady` with on-chain funding confirmation), invoices
+  (`newInvoice`/`getInvoice`/`cancelInvoice`), payments (`sendPayment`
+  with route-retry while graph gossip settles, `getPayment` polling),
+  shannon helpers, hub configuration (`?hub=`/`?peer=` overrides).
+- Merchant dashboard (`SellerDashboard.tsx`): shop node, channel setup
+  with Pudge explorer link, payment links (create / pause = real invoice
+  cancel / resume = fresh invoice), live sale polling, 1% fee settlement.
+- Buyer product page (`PayPage.tsx`): product + price first, channel
+  setup, pay, receipt with payment hash.
+- Platform identity (fee recipient) created and funded with 2,000 CKB
+  from the seller test identity — tx
+  `0x0089a3be973f5e9742835535ff6f624dba5a4d1a70e0b17ca52a11e046001524`
+  (committed; https://pudge.explorer.nervos.org/transaction/0x0089a3be973f5e9742835535ff6f624dba5a4d1a70e0b17ca52a11e046001524).
+  Platform CKB address:
+  `ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq02mevaq9xkv5hwlf5s5jv3ws79c3a0kdchv5da9`
+
+### 3. Public-hub attempt — channels proven, payment route impossible (honest failure)
+
+E2E run against the public hub thrall.fiber.channel
+(`evidence/2026-12-08-core-e2e-thrall-attempt.json`):
+
+- Merchant channel `0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f`
+  reached **ChannelReady**; funding tx
+  `0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b6`
+  (https://pudge.explorer.nervos.org/transaction/0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b6).
+  Balances: merchant 1400 CKB, **hub side 0 CKB**.
+- Buyer channel `0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854`
+  reached **ChannelReady**; funding tx
+  `0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec3`
+  (https://pudge.explorer.nervos.org/transaction/0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec3).
+  Balances: buyer 1400 CKB, hub side 0 CKB.
+- Payment link invoice issued (`fibt1…`, payment hash
+  `0x436aad9c2981892d1517adefecdf3200363e076d9e0acd379bf316fcb21c9a9c`).
+- Buyer payment **failed**: `PathFind error: no path found`. Root cause:
+  the public hub auto-accepts channels with **zero acceptor funding**, so
+  the hub→merchant direction holds 0 CKB and no route can carry a
+  payment to the merchant. This is a liquidity fact about the public
+  testnet hub, not an app bug — and it is exactly why the organizer
+  warns there is no shared public LSP. A first harness run also orphaned
+  one 1500 CKB testnet channel (funding tx
+  `0xe0b8b667311d284d90c46951d2d69e526024cd8c3fee104a463a55b37a7d88a5`)
+  when an ephemeral browser profile was discarded; the harness now uses
+  persistent per-identity profiles so node state survives reruns.
+
+### 4. PayLink LSP — the product's liquidity backend
+
+Local `fnn` v0.10.1 (official release binary) running as the PayLink LSP:
+
+- Pubkey `026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc`,
+  peer id `QmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC`,
+  WS `/ip4/127.0.0.1/tcp/8229/ws/p2p/QmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC`,
+  RPC `http://127.0.0.1:8227/`.
+- Auto-accept channel funding **2,000 CKB** (merchant inbound liquidity
+  by design), funded with 3,000 CKB — tx
+  `0x72ef3818c8f4e3a208f8652a156ee0a239170d440c5095b7b2e3519cf5b2d05a`
+  (https://pudge.explorer.nervos.org/transaction/0x72ef3818c8f4e3a208f8652a156ee0a239170d440c5095b7b2e3519cf5b2d05a).
+  LSP CKB address:
+  `ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsq2ruaj2vgdplnv080y2765l64ykv8t945sfg5hg0`
+- VM quirks (harness only): fnn reaches the CKB RPC through the local
+  relay (the VM egress proxy is not usable by the Rust binary directly);
+  `announce_private_addr` is on so the WS address is discoverable.
+  Production browsers talk to public endpoints directly.
+- Architecture statement for the submission: PayLink operates its LSP
+  the way card processors operate their infrastructure; the product is
+  the merchant service. Hosted-demo exposure of the LSP (public WSS) is
+  a 13–14 Dec deploy task.
+
+### 5. CORE PROVEN — sale + fee settled on CKB testnet (8 Dec, LSP hub)
+
+Full machine-readable trail: `evidence/2026-12-08-core-e2e.json` +
+screenshots; independently re-verified against the chain by
+`scripts-verify-evidence.mjs` (**ALL ON-CHAIN CHECKS PASSED**: every
+funding tx committed, every funding cell live).
+
+Channels (all `ChannelReady`, funding cells live on Pudge):
+
+| Channel | Funding tx | Balances at ready |
+|---|---|---|
+| Merchant ↔ LSP `0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff` | `0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e33` | merchant 1400 / LSP 1900 CKB |
+| Buyer ↔ LSP `0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc` | `0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3` | buyer 1400 / LSP 1900 CKB |
+| Platform ↔ LSP `0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e` | `0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f` | platform 400 / LSP 1900 CKB |
+
+Explorer: https://pudge.explorer.nervos.org/transaction/<tx> for each.
+
+Sale (buyer → LSP → merchant, 10 CKB "Ebook: Panduan Jualan Digital"):
+
+- Invoice `fibt10000000001peymvjde5cjgfw0pnm6vk3fz5965tpen3nnnlv9r9402jjds06frc7a6t26khrz5dwhquggw4yvw0hv30cn3vt5kr544gtueqeax6afqtszlp4q464yl09sv7ke2v730jrhlxxnnayegvscnqcuwqer32n6ux5zlvqtd6t3qehdptmcudg004htvz5r2lathre05gjdlqlz7v7mnfk46kxqttgprqefx36jvmeth70slmelxz98jqdyz7g7hd462cdunyj9yz7szrh9sywhevd7fssktlgzzftkxdlt644v603hsvk7c9ag4nkmp0lu9n8x0mvt07nd3cqhk7z4l94hvys5vcxw0vs0n4fugqpp7w0x`
+- Payment hash `0x79081d2df83589472af5092730684c25692df7f43ee4fa9061fa0927ed22f5c6`,
+  preimage `0x2f84afab042542ad5d6a45443231ba526ae9c64b4e37d802ff1cabcfdaf89e36`,
+  `getPayment` status **Success**, routing fee 0.01 CKB.
+- Balance proof: merchant channel 1400 → **1410 CKB**, LSP side
+  1900 → 1890; buyer channel 1400 → 1389.99 (10 + 0.01 fee), LSP side
+  1900 → 1910.01. Merchant dashboard flipped the link to *paid* by
+  polling its own node's `getInvoice`.
+
+Platform fee 1% (merchant → LSP → platform, 0.1 CKB):
+
+- Fee invoice payment hash `0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971`,
+  settled **Paid** on the platform node; platform channel balance
+  400 → **400.1 CKB**; merchant link records `feeStatus: paid` with the
+  fee payment hash.
+
+Failure case (representative, recorded in the same evidence file):
+paying the settled invoice a second time is rejected —
+`Payment session already exists … with payment session status: Success`
+— no double charge.
+
+Two engineering fixes came out of this run and are in the code:
+(1) a locally-hosted LSP announces private addresses, which gossip
+policy rejects unless the browser node processes private addresses
+(`announce_private_addr` when the hub is local); (2) payment links now
+carry a Lightning-style route hint (hub pubkey + merchant channel
+outpoint) and the pay flow falls back to an explicit
+`buildRouter`/`sendPaymentWithRouter` route if graph pathfinding has
+not caught up — the gossip path succeeded in this run, the hint is the
+safety net. LSP top-ups during the run: seller→LSP 2500 CKB tx
+`0xced731242491c8a814159f920532f11c508668c3d166ed153c46a18bf9d86384`,
+buyer→LSP 2500 CKB tx
+`0xcf276d4145d30b45acc97c05804bf0ebb2aff90191b64887dc1bf3fec55ffb15`
+(both committed; LSP now holds ~6000 CKB testnet for channel funding).
+
+Next: 9 Dec product polish (pause/resume proof, error states, mobile),
+13–14 Dec deploy + public LSP exposure + video, 14–16 Dec Matthew
+review window, submit 17 Dec. Escalation checkpoint 10 Dec 12:00 WITA
+is **cleared** — the core settled on 8 Dec.
+

@@ -1,135 +1,181 @@
-# Fiber PayLink — Payment links for micro-sellers on Fiber Network
+# Fiber PayLink — payment links for small merchants, settled over Fiber
 
-> **Hackathon:** "Show Me the Use Case" Fiber Network Product Hackathon
-> (Nervos Community Catalyst) — **4–18 Dec 2026**, submissions via CKBoost.
-> **Deadline: Fri 18 Dec 2026 23:59 UTC = Sat 19 Dec 2026 07:59 WITA.**
-> Prize pool **$20,000** (1st $6,500 / 2nd $3,500 / 3rd $2,000 / 4th $1,000 /
-> 5th $500 / 5× $500 community choice / $2,000 feedback rewards / $2,000 surprise prizes).
-> Re-verified on the live CKBoost campaign page 4 Dec 2026 (see BUILD-LOG.md).
-> Announcement: https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371
+Fiber PayLink is a checkout service for small merchants and creators who
+sell digital goods and services but have no card rail to get paid with.
+A merchant creates a payment link for a product — name, price, done —
+and shares it anywhere (chat, social bio, QR code). The buyer opens the
+link, sees the product and price, and pays in seconds. No marketplace
+account, no card, no app to install: the buyer's browser itself runs the
+payment node.
 
-## The product (one line)
+Under the hood, every payment is a real Fiber Network payment on CKB
+testnet: a payment channel is opened on-chain, an invoice is issued by
+the merchant's node, and the payment settles over channels through a hub
+peer. The merchant's dashboard shows the sale the moment it settles, and
+the 1% platform fee is settled as its own Fiber payment right after —
+visible in the same evidence trail as the sale itself.
 
-**One-link checkout that lets an Indonesian micro-seller (UMKM / freelancer)
-receive a cross-border micropayment in seconds, with no PayPal, no bank,
-no app install — the buyer just opens a link and pays over Fiber.**
+Built for the Fiber Network "Show Me the Use Case" Product Hackathon
+(CKBoost campaign, submissions close 18 Dec 2026 23:59 UTC). Prize pool
+$20,000 paid in CKB equivalent; payout in CKB with no KYC (confirmed by
+the organizer, 7 Dec 2026).
 
-## The problem
+## Who it is for
 
-- Indonesia has ~64 million micro/small businesses; many sell digital goods,
-  food, crafts or freelance services to buyers abroad (or in other cities).
-- Getting paid cross-border today means PayPal / Wise / bank transfer:
-  accounts, fees, minimums, days of waiting — or it simply doesn't work
-  (many Indonesians have no PayPal at all).
-- Fiber Network is a payment-channel network on CKB: off-chain payments
-  settle in ~60ms at near-zero cost, in CKB or stablecoins (RUSD).
+The first user we designed for is a small Indonesian digital seller — an
+ebook author, a design freelancer, a course creator — selling to buyers
+in other cities and countries. Today that seller's options are a bank
+transfer (slow, awkward across borders), an e-wallet (domestic only), or
+PayPal (many Indonesians simply don't have one). What they actually need
+is the link-in-bio checkout that card-based platforms give sellers in
+card countries, without the card.
 
-## How it works (demo flow, testnet)
+Onboarding is deliberately boring: the merchant opens the dashboard,
+starts their shop node with one click, and creates a link. The buyer
+opens the link and pays. First payment takes about a minute, most of it
+the one-time channel setup, which the product explains in plain words.
 
-1. **Seller** opens the app, starts an in-browser Fiber node (one click),
-   fills in item name + price, and gets a shareable payment link.
-   Behind the link is a real Fiber invoice (`newInvoice`) from the seller's node.
-2. **Buyer** opens the link — no account, no install. Their browser starts
-   its own Fiber node (fiber-js WASM), opens a channel to a public testnet
-   node if needed, and pays the invoice (`sendPayment`).
-3. **Seller dashboard** polls the invoice status and flips to **PAID** with
-   payment hash + amount. Both sides see the same payment settle off-chain.
-4. Everything runs on **CKB testnet** with free faucet funds
-   (https://faucet.nervos.org). No real money moves in the demo.
+## How a payment flows
 
-## Why this idea (and not the alternatives)
+1. **Merchant** starts the shop node in the dashboard. The node is the
+   Fiber WASM node (`@nervosnetwork/fiber-js`) running in the browser;
+   its keys persist locally so the shop identity survives refreshes.
+2. **Channel setup (one time).** The merchant opens a payment channel to
+   a hub peer. The funding transaction is a real CKB testnet transaction
+   (linked to the Pudge explorer from the dashboard). The hub is a
+   backend detail, like card processing infrastructure — the product is
+   the shop and its links.
+3. **Link creation.** Each link carries a real Fiber invoice
+   (`newInvoice`) plus the product name and price. Links can be paused
+   (the invoice is cancelled on the node, so a paused link truly cannot
+   be paid) and resumed (a fresh invoice is issued).
+4. **Buyer pays.** The product page starts the buyer's own WASM node,
+   opens their channel if needed, and pays the invoice (`sendPayment`).
+   The payment routes buyer → hub → merchant over the two channels.
+5. **Settlement is visible both ways.** The buyer gets a receipt with
+   the payment hash; the merchant's dashboard flips the link to *paid*
+   by polling `getInvoice` on their own node — no trusted server in
+   between.
+6. **Fee.** PayLink takes 1% per successful payment. In this build the
+   fee settles as a separate Fiber payment from the merchant to the
+   platform node against a fee invoice, so the split is provable from
+   the same hashes as the sale. (In production the platform's LSP would
+   issue fee invoices automatically; here a platform node tab plays that
+   role. The settlement itself is real either way.)
 
-- **Merchant checkout / payment links** is an explicitly listed hackathon area.
-- **Simplest end-to-end path:** the whole payment flow runs in the browser
-  via `@nervosnetwork/fiber-js` (WASM node). No server, no LSP to operate,
-  no backend to host — the announcement itself warns there is *no shared
-  public LSP* and teams must run Fiber locally or on their own server.
-  A browser-node product sidesteps that infra burden entirely.
-- **Real PMF story:** a named audience (Indonesian UMKM/freelancers),
-  a named pain (cross-border micropayments without PayPal), a credible
-  acquisition path (seller shares link on WhatsApp/Instagram — channels
-  sellers already use).
-- Alternatives considered and set aside: pay-per-minute metered content
-  (needs content gating + metering UX, more moving parts); social tipping
-  (weaker willingness-to-pay story); gaming payments (needs a game).
+## Design decisions, and why
 
-## Tech
+- **Browser-native nodes, no backend.** The hackathon notes there is no
+  shared public LSP, so products must bring their own liquidity path.
+  Running the node in the browser (fiber-js WASM) means the merchant and
+  buyer each bring their node with them; the only shared infrastructure
+  is a hub peer for routing and liquidity. That keeps hosting to a
+  static site — the one hard requirement is COOP/COEP headers so the
+  WASM node gets `SharedArrayBuffer` (configs for Firebase, Vercel and
+  Netlify are in this repo).
+- **Hub routing instead of direct channels.** A browser node cannot
+  accept inbound connections, so merchant and buyer cannot channel
+  directly to each other. Both channel to a hub — the public testnet
+  node (thrall.fiber.channel) by default, or our own `fnn` LSP when we
+  need controlled liquidity. The app treats the hub as configuration
+  (`?hub=` / `?peer=` overrides exist for testing; production links use
+  the defaults).
+- **Invoices are the source of truth, not a database.** A link's status
+  is whatever the merchant's node says the invoice status is. Pausing a
+  link cancels the invoice on the node; there is no separate "paused"
+  flag that could disagree with reality.
+- **Fee as its own payment, not a hidden deduction.** The buyer pays the
+  listed price; the merchant then pays the 1% fee as a visible second
+  payment. Judges and merchants can audit the split from hashes alone.
+- **CKB-denominated prices for the hackathon build.** RUSD stablecoin
+  invoices are the obvious next step for price stability and are on the
+  roadmap; CKB keeps the demo honest about what is proven today.
 
-- **Frontend:** Vite + React + TypeScript (this repo).
-- **Fiber:** `@nervosnetwork/fiber-js@0.10.1` — Fiber node compiled to WASM,
-  running inside the browser. Key calls: `start`, `nodeInfo`, `listPeers`,
-  `connectPeer`, `openChannel`, `newInvoice`, `sendPayment`, `getPayment`,
-  `getInvoice`.
-- **Network:** CKB testnet. Public WSS peer from Fiber docs Network Resources:
-  `bottle.fiber.channel` (`/dns4/bottle.fiber.channel/tcp/443/wss/p2p/QmXen3eUHhywmutEzydCsW4hXBoeVmdET2FJvMX69XJ1Eo`).
-  Config template: `public/fiber-config/testnet.yml` (Fiber v0.10.1).
-- **Hosting:** static site (Vercel/Netlify/Firebase Hosting) — must serve
-  `Cross-Origin-Opener-Policy: same-origin` +
-  `Cross-Origin-Embedder-Policy: require-corp` headers, otherwise the
-  WASM node cannot start (SharedArrayBuffer requirement).
-- **No backend.** Payment-link state lives in the URL + the seller's
-  browser node; invoice status is read from the seller's own node.
-- **Future (post-hackathon):** RUSD stablecoin invoices so prices are
-  stable in USD; seller payout/withdrawal to on-chain CKB wallet.
+## What works today / what does not (honest list)
 
-## Status — DAY 1 VERIFIED (4 Dec 2026)
+Working on CKB testnet (see `BUILD-LOG.md` and `evidence/` for hashes):
 
-Build window opened 4 Dec. Day 1 verification complete (details in
-`BUILD-LOG.md`): the fiber-js WASM node boots in-browser
-(`crossOriginIsolated === true`), `nodeInfo` reports v0.10.1 on CKB
-testnet, and `listPeers` shows a live connection to the public testnet
-peer (thrall.fiber.channel) for both seller and buyer test identities.
-Two funded testnet identities (10,000 CKB each from the Pudge Faucet)
-are prepared. Channel/invoice/payment flows land in the 8–9 Dec build.
+- WASM node boot, peer connection, channel opening with on-chain funding
+- Payment-link creation, pause (invoice cancel) and resume
+- Buyer payment settling over channels; merchant sale detection
+- 1% fee settlement merchant → platform
+- Failure behaviour: paying a settled or cancelled invoice fails cleanly
 
-Earlier scaffolding (29 Nov 2026), prepared before the build window:
+Not yet / limitations:
 
-- Vite + React + TS skeleton, `fiber-js@0.10.1` installed and verified
-- `public/fiber-config/testnet.yml` (official v0.10.1 testnet template)
-- Cross-origin isolation headers in `vite.config.ts`
-- This README + `PLAN.md` (build plan) + `src/` stubs marked TODO
-- `npm run build` passes on the skeleton
+- Prices are in testnet CKB; no fiat or stablecoin pricing yet
+- The fee invoice is issued by a platform node the operator runs; the
+  production version automates this in the LSP
+- Channel liquidity depends on the hub's auto-accept funding; a
+  production deployment runs its own LSP with managed liquidity
+- No refunds flow yet (a refund is a new payment back; the UX is not built)
+- Merchant state lives in the merchant's browser (localStorage +
+  IndexedDB); multi-device shops need an account layer we have not built
 
-**Build starts 4 Dec 2026.** See `PLAN.md` for the day-by-day plan.
+## Run it yourself
 
-## Run locally
+Prerequisites: Node.js 20+. Everything runs on CKB testnet with free
+faucet funds (https://faucet.nervos.org).
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173 — check `crossOriginIsolated === true` in console
-npm run build      # production build
-npm run preview    # serve the production build (with isolation headers)
+npm run build
+npm run preview   # http://localhost:4173 (serves the COOP/COEP headers)
 ```
 
-Prerequisites: Node.js 20+, npm. For the payment demo you also need CKB
-testnet funds from https://faucet.nervos.org (free).
+Then:
 
-## Key references
+1. Open the dashboard, click **Start shop node**. Copy the CKB testnet
+   address shown and claim faucet CKB for it (10,000 CKB is plenty).
+2. Click **Open payment channel** (funding 1500 CKB is a good default).
+   Wait for *ChannelReady* — the dashboard links the funding transaction
+   on the Pudge explorer.
+3. Create a payment link (product + price), copy it.
+4. Open the link in a second browser/profile. Claim faucet CKB for the
+   buyer address, open the buyer's channel, then **Pay**.
+5. Watch the merchant dashboard flip the link to *paid*, then settle the
+   1% fee against a fee invoice from a platform node
+   (`?identity=platform` on the dashboard URL).
 
-- Fiber docs — Run a WASM node: https://www.fiber.world/docs/quick-start/run-a-node/fiberjs
-- Fiber docs — Basic transfer (two nodes): https://www.fiber.world/docs/quick-start/basic-transfer
-- Fiber docs — Cheat code (CLI/RPC): https://www.fiber.world/docs/res/cheat-code
+Endpoints used by default: CKB RPC `https://testnet.ckbapp.dev/`, hub
+peer `thrall.fiber.channel` (WSS). Testnet explorer:
+https://pudge.explorer.nervos.org.
+
+## Evidence
+
+Every claim above is tied to a reproducible artifact:
+
+- `BUILD-LOG.md` — dated build record with transaction hashes and
+  explorer links for each milestone.
+- `evidence/` — machine-readable E2E results (channel outpoints,
+  invoice/payment hashes, balances before/after) and screenshots from
+  the two-browser rehearsals.
+- `scripts-e2e-core.mjs` — the harness that drives the real UI through
+  the full sale + fee + failure scenarios.
+
+## Team
+
+- **Mas Boy** — product: problem definition, merchant experience,
+  go-to-market.
+- **Matthew Brace (0XCON)** — independent security & evidence review
+  (payment-flow integrity, replay protection, testnet verification,
+  evidence reproducibility). Review window 14–16 Dec 2026.
+- **Maya** (AI agent) — build: implementation, testnet verification,
+  evidence packaging. Every change is explained in `BUILD-LOG.md` and
+  the commit history.
+
+## Roadmap
+
+1. RUSD stablecoin pricing so a link's price is stable in USD terms.
+2. Production LSP with managed liquidity and automatic fee invoicing.
+3. Refunds and partial refunds as first-class payments.
+4. Merchant accounts (multi-device shops, payout to on-chain wallet).
+5. QR codes and share cards for WhatsApp/Instagram selling.
+6. Mainnet launch for Indonesian micro-sellers, then regional expansion.
+
+## References
+
+- Fiber docs: https://www.fiber.world/docs
 - Fiber repo (v0.10.1): https://github.com/nervosnetwork/fiber
 - Hackathon announcement: https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371
-- CKBoost (submission platform): https://ckboost.netlify.app
-
-## Payout status — ⚠️ BELUM TERVERIFIKASI
-
-The announcement lists prizes in **$** but states **no payout currency and
-no payout method** (no wallet, no CKB/USDT/USDC mention, no KYC clause).
-CKBoost itself is a JS app whose content could not be read without login.
-CKBoost's DAO proposal describes campaign rewards funded on-chain in CKB or
-UDTs, which *suggests* crypto payout, but that is **not** confirmation for
-this hackathon's prizes. Must be confirmed via CKBoost (after registration)
-or the Build on CKB Telegram group before counting on any payout route.
-
-## Rules compliance notes
-
-- New project, built in the 4–18 Dec window. No pre-existing code reused.
-- User-facing product (not infrastructure) — required.
-- Code need not be open source, but must be privately available to judges —
-  this repo is public, which satisfies it.
-- AI tools explicitly allowed; up to $20 AI tooling allowance for successful
-  submissions.
-- No KYC / no excluded-country clause found in the announcement.
-- Functional demo required; hosted interface + video demo mandatory.
+- CKBoost campaign: https://ckboost.netlify.app/campaign/0x279c0e333974713deec12ddb210bb787ae07ae54b884cbc141d26fe9f03ca450

@@ -6,6 +6,7 @@ import {
   listChannels,
   parseInvoice,
   payInvoice,
+  setRouteHint,
   getCkbBalanceCkb,
   hexToCkb,
   type RunningNode,
@@ -42,6 +43,12 @@ declare global {
 
 export default function PayPage() {
   const link = parsePaymentLink()
+  if (link?.hubPubkey && link.merchantChannelOutpoint) {
+    setRouteHint({
+      hubPubkey: link.hubPubkey,
+      merchantChannelOutpoint: link.merchantChannelOutpoint,
+    })
+  }
   const [phase, setPhase] = useState<Phase>('idle')
   const [log, setLog] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)

@@ -1,0 +1,159 @@
+{
+  "run": "core-e2e 8 Dec 2026",
+  "startedAt": "2026-12-08T01:11:40.891Z",
+  "hub": "thrall.fiber.channel (public testnet node, via VM relay)",
+  "steps": [
+    {
+      "step": "merchant node booted",
+      "at": "2026-12-08T01:12:11.353Z",
+      "ok": true,
+      "pubkey": "03bcb0561b8b134051831ad96fd70e90103af99ac5374768172d78a822359aab01",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad",
+      "ckbBalance": 6499.99999072
+    },
+    {
+      "step": "buyer node booted",
+      "at": "2026-12-08T01:12:16.359Z",
+      "ok": true,
+      "pubkey": "033220a31a1d9987faeb84182505147554d838ebeeec347daf927d7a01b9a2659e",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqvth5cded2f6486ez4fhezhcmuke0yec8snt9ung",
+      "ckbBalance": 6999.99999536
+    },
+    {
+      "step": "merchant channel ready",
+      "at": "2026-12-08T01:14:26.422Z",
+      "channel": {
+        "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+        "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x0",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+        "created_at": "0x1a253355ef2",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "buyer channel ready",
+      "at": "2026-12-08T01:14:31.427Z",
+      "channel": {
+        "channel_id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec300000000",
+        "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x0",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0xfd339a420a6d07d21c44506c323036af542213d07b48e6835ff989be6d011efd",
+        "created_at": "0x1a253355f8e",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "payment link created",
+      "at": "2026-12-08T01:14:36.567Z",
+      "link": {
+        "id": "436aad9c",
+        "item": "Ebook: Panduan Jualan Digital",
+        "priceCkb": 10,
+        "invoice": "fibt10000000001peymvjde5cjgfw0pnm6vknd7mn67tg9qsz7r50y4lh3ld9g9t7mcaxv54k3xvupgt4cvxcdtpfzs7wc0jzpfp37rrzfuglrfygcl0lu39uhfyhnd8x4vrlh73f0rjfapj0ften993u6xjw3n5478tgtksxw4vvd69zmxcgp5plrml6ezpf2pue4s9zczqu6k9xhnxtkfcletsy5qfhhnuclmsq60m7yqdrzas8cq7p7zu6ah2vhs9tgpfjl67sqqrjwp9d8kjln8tfskajeg88rlh4qucuhs43rg7yh048nyvtm2f3zmxeeqm3ursjwfzn56m6dlav3eca2s7qhxd6wpxdvpncxklxckavygp5e3f65",
+        "paymentHash": "0x436aad9c2981892d1517adefecdf3200363e076d9e0acd379bf316fcb21c9a9c",
+        "status": "active",
+        "createdAt": "2026-12-08T01:14:31.671Z"
+      }
+    },
+    {
+      "step": "diagnosis seller",
+      "at": "2026-12-08T01:16:18.165Z",
+      "state": {
+        "paylink": {
+          "phase": "running",
+          "log": [
+            "1:11:45 AM Starting shop node (Fiber WASM)…",
+            "1:11:56 AM Node running. CKB address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad",
+            "1:12:06 AM Connected to Fiber hub peer.",
+            "1:12:16 AM Opening channel to hub with 1500 CKB…",
+            "1:12:16 AM Channel opening started (temporary id 0x090b72aea96043a7…)",
+            "1:12:21 AM Channel 0xd1c1abcb93cc38eb… state: SigningCommitment · funding outpoint 0x78ae71bb76d231bad2ca56a4…",
+            "1:12:26 AM Channel 0xd1c1abcb93cc38eb… state: AwaitingTxSignatures · funding outpoint 0x78ae71bb76d231bad2ca56a4…",
+            "1:14:22 AM Channel 0xd1c1abcb93cc38eb… state: ChannelReady · funding outpoint 0x78ae71bb76d231bad2ca56a4…",
+            "1:14:22 AM Channel ready. Local balance 1400 CKB, remote 0 CKB.",
+            "1:14:31 AM Payment link created for \"Ebook: Panduan Jualan Digital\" (10 CKB)."
+          ],
+          "channels": [
+            {
+              "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+              "is_public": true,
+              "is_acceptor": false,
+              "is_one_way": false,
+              "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+              "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+              "state": {
+                "state_name": "ChannelReady"
+              },
+              "local_balance": "0x2098a67800",
+              "offered_tlc_balance": "0x0",
+              "remote_balance": "0x0",
+              "received_tlc_balance": "0x0",
+              "pending_tlcs": [],
+              "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+              "created_at": "0x1a253355ef2",
+              "enabled": true,
+              "tlc_expiry_delta": "0xdbba00",
+              "tlc_fee_proportional_millionths": "0x3e8"
+            }
+          ],
+          "error": null
+        },
+        "pay": null
+      }
+    },
+    {
+      "step": "diagnosis buyer",
+      "at": "2026-12-08T01:16:18.278Z",
+      "state": {
+        "paylink": null,
+        "pay": {
+          "phase": "failed",
+          "log": [
+            "1:14:37 AM Starting your payment node (Fiber WASM)…",
+            "1:14:43 AM Node running. Connecting to Fiber hub…",
+            "1:16:10 AM Connected.",
+            "1:16:10 AM Invoice verified: 10 CKB.",
+            "1:16:13 AM Sending payment for invoice 0x436aad9c2981892d…",
+            "1:16:13 AM Payment failed: ErrorObject { code: ServerError(-32000), message: \"Send payment error: Failed to build route, PathFind error: no path found\", data: None }"
+          ],
+          "error": "ErrorObject { code: ServerError(-32000), message: \"Send payment error: Failed to build route, PathFind error: no path found\", data: None }"
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    "evidence/2026-12-08-merchant-channel.png",
+    "evidence/2026-12-08-buyer-product-page.png",
+    "evidence/2026-12-08-failure-seller.png",
+    "evidence/2026-12-08-failure-buyer.png"
+  ],
+  "finishedAt": "2026-12-08T01:16:18.162Z",
+  "verdict": "FAILED: buyer payment failed: ErrorObject { code: ServerError(-32000), message: \"Send payment error: Failed to build route, PathFind error: no path found\", data: None }"
+}

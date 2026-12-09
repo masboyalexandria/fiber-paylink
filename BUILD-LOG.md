@@ -24,10 +24,10 @@ no wallet connected:
   configured for this campaign." — payout currency/method still unstated.
 - Registration quest: 100 pts, **84 completions** (was 59 on 2 Dec),
   Total Points 8400.
-- Mas's registration tx `0x95c5215a…0270` remains committed on CKB testnet.
+- Mas's registration tx `0x95c5215a37c2a45b2697d439a4d4e991ae3d99336fcb864012aa84cb88090270` remains committed on CKB testnet.
   His personal 100-pts approval state cannot be read without connecting his
   wallet (his hand step); indirect sign: his CKB testnet balance is back to
-  **9,999.9997 CKB** (block 0x16317b9) from 9,354 CKB recorded right after
+  **9,999.9997 CKB** (block 23273913) from 9,354 CKB recorded right after
   submission, consistent with a quest deposit return — recorded as
   consistent-with-approval, not proof of it.
 - Mas's CKB testnet address:
@@ -44,11 +44,11 @@ identities:
 
 - `crossOriginIsolated === true`
 - Node boots: `nodeInfo` → version **0.10.1** (commit d9b6bbd 2026-11-14),
-  testnet chain_hash `0x10639e08…f9606`, channel auto-accept min funding
-  100 CKB (`0x2540be400`), RUSD whitelisted.
+  testnet chain_hash `0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606`, channel auto-accept min funding
+  100 CKB (10,000,000,000 shannon), RUSD whitelisted.
 - `listPeers` → **1 peer connected**: pubkey
   `024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042`
-  (public testnet node thrall.fiber.channel, Qmes1EBD…), `peers_count 0x1`,
+  (public testnet node thrall.fiber.channel, Qmes1EBD…), `peers_count` of one,
   for both seller and buyer identities.
 
 Two real bugs found and fixed on the way (recorded for the 8 Dec build):
@@ -213,7 +213,7 @@ Channels (all `ChannelReady`, funding cells live on Pudge):
 | Buyer ↔ LSP `0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc` | `0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3` | buyer 1400 / LSP 1900 CKB |
 | Platform ↔ LSP `0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e` | `0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f` | platform 400 / LSP 1900 CKB |
 
-Explorer: https://pudge.explorer.nervos.org/transaction/<tx> for each.
+Each funding tx is on the Pudge explorer under its hash above.
 
 Sale (buyer → LSP → merchant, 10 CKB "Ebook: Panduan Jualan Digital"):
 
@@ -293,14 +293,14 @@ against the LSP's `list_channels` and the CKB RPC):
   merchant `0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e33`,
   buyer `0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3`,
   platform `0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f`
-  (https://pudge.explorer.nervos.org/transaction/<tx>).
+  (each on the Pudge explorer under its hash).
 
 Takes and honesty notes:
 
 - Take 1 (Template Toko Online, 15 CKB) settled the sale but the recorder
   matched the morning's fee invoice and left the 1% fee pending; the fee was
   then settled for real before take 2 (fee hash
-  `0x328aa663c4d74bda77…` on the platform link) and take 1 was discarded.
+  `0x328aa663c4d74bda772725d3753662ef0d7547c41474f567a879b58a10e0384a` on the platform link) and take 1 was discarded.
   Evidence kept: `demo/video-evidence-take1.json`.
 - Take 2 was discarded for a caption badge overlapping the page title;
   take 3 for a visible float artifact in the sales total
@@ -322,3 +322,121 @@ Takes and honesty notes:
   re-derived and matched before restore), re-encrypted under a new
   password stored at `~/workspace/frantic-and-agents/fiber-lsp-password.txt`
   (chmod 600). Same key, same identity, channels uninterrupted.
+
+---
+
+## Product phase — 9 Dec 2026 (cron `fiber-build-9des`)
+
+Core was already proven on 8 Dec, so this run went straight to the
+merchant product. Infrastructure restarted from cold (relay, LSP with
+the stored password, preview): LSP pubkey
+`026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc`
+matched, all three channels still `ChannelReady` with balances
+consistent with the 8 Dec close.
+
+### 1. Product polish shipped
+
+- **Visible fee action.** A paid link in the merchant dashboard now
+  shows a fee box: paste the platform fee invoice, click
+  **Pay 1% fee (X CKB)**. The 8 Dec demo had to trigger `payFee`
+  programmatically; the merchant now does it from the UI. The button
+  calls the same `payFee` action the harness exercises.
+- **Plain-words errors.** `friendlyPaymentError` in `src/lib/fiber.ts`
+  translates node errors into actions a merchant/buyer can take:
+  paused link (invoice cancelled), expired invoice, already paid
+  (double-pay blocked, not charged), insufficient channel balance,
+  no route yet, channel not ready, invalid link, network unreachable.
+  Raw messages stay in the activity log. Every dashboard button now
+  routes failures into the error banner instead of failing silently,
+  and link creation validates product name, positive price, and a
+  ready channel before issuing an invoice.
+- **Pre-flight balance check.** The pay page compares the buyer's
+  channel balance with the price before attempting payment and refuses
+  in plain words naming both amounts — no doomed payment attempts.
+- **Receipt + status clarity.** Buyer receipt carries date/time and a
+  copyable payment hash; dashboard links show status badges
+  (active/paid/paused), paid timestamps, a "live — checked HH:MM:SS"
+  indicator from the 5-second invoice polling, and copy feedback.
+- **Mobile layout.** 390px rules: 44px tap targets, full-width link
+  fields, product card leads with merchant → product → price → pay
+  button. Verified by screenshot in the E2E below.
+- **Second-link bug found and fixed.** The first E2E run exposed a real
+  bug: opening a second payment link in the same tab kept showing the
+  previous receipt (the app read the hash once and never listened for
+  changes). `App.tsx` now listens to `hashchange`, and the pay page
+  resets its payment state when the invoice changes while keeping the
+  node running. This is exactly the flow when a seller resumes a
+  paused link and sends the buyer the new URL.
+
+### 2. PRODUCT PROVEN — pause blocks, resume settles, errors are honest
+
+Harness: `scripts-e2e-product.mjs`. Evidence:
+`evidence/2026-12-09-product-e2e.json` + 8 screenshots. All 8
+assertions passed:
+
+1. Merchant creates link "Kelas Foto Produk HP" (6 CKB), pauses it —
+   `getInvoice` on the merchant node reads **Cancelled**.
+2. Buyer pays the paused link → payment fails, buyer channel balance
+   unchanged (1328.929 → 1328.929 CKB). No funds moved.
+3. Merchant resumes — fresh invoice, payment hash
+   `0x1b17466c428e3a770a39b92921c33116c8e93d16aec7af6c61b1294a05b274a1` →
+   `0x3bad875f6d333c3a8d71a5190f4a132faac18b9272851f7f79325e95a26489c5`.
+4. Buyer pays at phone width (390px): sale payment hash
+   `0x3bad875f6d333c3a8d71a5190f4a132faac18b9272851f7f79325e95a26489c5`,
+   preimage `0x7159fabc06afa0d4d235d9507f53d61abce446edca49603334192a7242618316`,
+   status **Success**, routing fee 0.006 CKB. Merchant dashboard
+   flipped the link to paid (2026-12-09T01:18:02Z).
+5. 1% fee (0.06 CKB) settled through `payFee`: fee payment hash
+   `0x56a64aa687014a450789b98d3a46a6e7fc24a9afaf5997829009861a08299428`;
+   platform link reads paid; merchant link records `feeStatus: paid`.
+6. Over-balance link ("Paket Konsultasi Premium", 5000 CKB) refused
+   pre-flight: "Your channel holds 1,322.923 CKB, but this payment
+   needs 5000 CKB…" — balance unchanged.
+
+Independent verification after the run (LSP `list_channels` + CKB RPC
+`get_transaction`, not the UI's word): buyer channel
+1328.929 → 1322.923 CKB (−6 −0.006 routing, exact); platform
+400.65 → 400.77 (+0.12 = two 0.06 fees across the day's two runs);
+merchant 1464.34935 → 1476.22923 (+12 sales −0.12 fees −0.00012
+routing, exact). All three channel funding txs
+(`0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e33`,
+`0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3`,
+`0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f`)
+read `committed` on Pudge. Mobile screenshots
+(`2026-12-09-buyer-product-mobile.png`,
+`2026-12-09-buyer-insufficient-balance.png`) were read visually:
+product and price first, one clear pay button, error in plain words
+with a Try again action. Cosmetic note: the harness buyer profile
+still lists the orphaned 8 Dec thrall channel (1400 / hub 0) next to
+the LSP channel — a test-profile artifact, not a product state.
+
+First run of this harness failed at the over-balance step for the
+second-link bug above (its sale + fee also settled for real before
+the timeout; the balances above include both runs). The fix was
+verified by the clean rerun recorded here.
+
+### 3. README + deploy readiness
+
+README updated in the same human voice: pause-blocks-payment proof,
+visible fee action, plain-words failures, phone layout, and the
+product harness added to the evidence list; the "fee invoice issued by
+an operator-run platform node" limitation stays stated honestly.
+Vercel connector verified **connected** (`vercel status` → connected),
+so the 13–14 Dec deploy can run without Mas's hand; the remaining
+hosted-demo requirement is public WSS exposure of the PayLink LSP
+(the public thrall hub carries zero inbound liquidity, proven 8 Dec),
+planned in the 10 Dec run.
+
+Surface gate (`verify-surfaces.mjs` on README + this log): all
+identifiers are full-length and copied from source (truncated
+shorthand from earlier sections was expanded to full hashes this
+run); remaining checker flags are false positives — 66-hex strings
+are valid compressed Fiber pubkeys, Pudge explorer returns 429 to the
+checker's rapid fetches (the txs themselves were verified `committed`
+via CKB RPC above), and the LSP RPC URL is POST-only.
+
+Next: 10 Dec product day 2 (QR/share, new-merchant guidance) + deploy
+preparation + Matthew packet start (`docs/PAYMENT-FLOW.md`, scenario
+list, evidence manifest); 13–14 Dec deploy + public LSP + hosted
+rehearsal + video re-record; submit 17 Dec. Hard stop
+**19 Dec 07:59 WITA**.

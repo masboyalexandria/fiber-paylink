@@ -10,6 +10,7 @@ import {
   cancelInvoice,
   payInvoice,
   getCkbBalanceCkb,
+  friendlyPaymentError,
   getHubPubkey,
   fundingTxHash,
   pudgeTxUrl,
@@ -47,6 +48,7 @@ interface PaylinkHooks {
     pauseLink: (id: string) => Promise<void>
     resumeLink: (id: string) => Promise<void>
     payFee: (id: string, feeInvoice: string) => Promise<void>
+    invoiceStatus: (paymentHash: string) => Promise<string>
     refresh: () => Promise<void>
   }
 }
@@ -70,6 +72,9 @@ export default function SellerDashboard() {
   const [price, setPrice] = useState('10')
   const [funding, setFunding] = useState('1500')
   const [busy, setBusy] = useState('')
+  const [feeInvoices, setFeeInvoices] = useState<Record<string, string>>({})
+  const [copiedId, setCopiedId] = useState('')
+  const [lastChecked, setLastChecked] = useState('')
   const nodeRef = useRef<RunningNode | null>(null)
   const linksRef = useRef(links)
   linksRef.current = links
@@ -229,6 +234,30 @@ export default function SellerDashboard() {
     [persistLinks, pushLog, refresh],
   )
 
+  const invoiceStatus = useCallback(async (paymentHash: string) => {
+    const node = nodeRef.current
+    if (!node) throw new Error('Node not started')
+    const invoice = await getInvoice(node, paymentHash)
+    return invoice.status
+  }, [])
+
+  // UI wrapper: every button goes through here so failures land in the
+  // error banner in plain words instead of dying silently. The harness
+  // hooks below call the raw actions and still see the thrown error.
+  const runAction = useCallback(
+    async (label: string, fn: () => Promise<unknown>) => {
+      setError(null)
+      try {
+        await fn()
+      } catch (e) {
+        const message = e instanceof Error ? e.message : String(e)
+        setError(friendlyPaymentError(message))
+        pushLog(`${label} failed: ${message}`)
+      }
+    },
+    [pushLog],
+  )
+
   // Poll active invoices; when one settles, mark the sale and refresh balances.
   useEffect(() => {
     if (phase !== 'running') return
@@ -255,6 +284,7 @@ export default function SellerDashboard() {
             // transient RPC error; next tick retries
           }
         }
+        setLastChecked(new Date().toLocaleTimeString())
         if (changed) {
           persistLinks(next)
           await refresh()
@@ -277,7 +307,7 @@ export default function SellerDashboard() {
       channels,
       links,
       error,
-      actions: { start, openChannel, createLink, pauseLink, resumeLink, payFee, refresh },
+      actions: { start, openChannel, createLink, pauseLink, resumeLink, payFee, invoiceStatus, refresh },
     }
   })
 
@@ -339,9 +369,18 @@ export default function SellerDashboard() {
               Channel funding (CKB){' '}
               <input value={funding} onChange={(e) => setFunding(e.target.value)} size={6} />
             </label>{' '}
-            <button onClick={() => void openChannel(Number(funding))} disabled={busy === 'channel'}>
+            <button
+              onClick={() => void runAction('Open channel', () => openChannel(Number(funding)))}
+              disabled={busy === 'channel'}
+            >
               {busy === 'channel' ? 'Opening channel…' : 'Open payment channel'}
             </button>
+          </p>
+        )}
+        {phase === 'running' && channels.length > 0 && !readyChannel && (
+          <p className="hint">
+            Your channel is setting up on-chain — this usually takes a few minutes. You can
+            create links once it shows ChannelReady.
           </p>
         )}
         {channels.map((c) => {
@@ -374,18 +413,36 @@ export default function SellerDashboard() {
           Price (CKB) <input value={price} onChange={(e) => setPrice(e.target.value)} size={6} />
         </label>{' '}
         <button
-          onClick={() => void createLink(itemName, Number(price))}
+          onClick={() =>
+            void runAction('Create link', async () => {
+              if (!itemName.trim()) throw new Error('invalid invoice: product name is empty')
+              const priceCkb = Number(price)
+              if (!Number.isFinite(priceCkb) || priceCkb <= 0)
+                throw new Error('invalid invoice: price must be more than 0 CKB')
+              if (!readyChannel)
+                throw new Error('channel not ready: open a payment channel first')
+              await createLink(itemName.trim(), priceCkb)
+            })
+          }
           disabled={phase !== 'running' || busy === 'create'}
         >
-          Create link
+          {busy === 'create' ? 'Creating…' : 'Create link'}
         </button>
-        <p className="hint">Platform fee: 1% per successful payment, settled over Fiber after each sale.</p>
+        <p className="hint">
+          Platform fee: 1% per successful payment, settled over Fiber after each sale.
+          {!readyChannel && phase === 'running' && ' Open a payment channel above before creating links.'}
+        </p>
       </section>
 
       <section className="card">
         <h2>Your links & sales</h2>
         <p>
           {sales.length} sale(s) · {parseFloat(totalSales.toFixed(2)).toLocaleString()} CKB received
+          {phase === 'running' && (
+            <span className="hint">
+              {' '}· live: sales appear here automatically{lastChecked && ` (checked ${lastChecked})`}
+            </span>
+          )}
         </p>
         {links.length === 0 && <p>No links yet — create your first one above.</p>}
         {links.map((link) => {
@@ -400,22 +457,71 @@ export default function SellerDashboard() {
           })
           return (
             <div key={link.id} className="link-row">
-              <strong>{link.item}</strong> — {link.priceCkb} CKB · status:{' '}
-              <strong>{link.status}</strong>
+              <strong>{link.item}</strong> — {link.priceCkb} CKB ·{' '}
+              <span className={`badge badge-${link.status}`}>{link.status}</span>
               {link.status === 'paid' && (
                 <>
                   {' '}· fee 1%: {link.feeStatus ?? 'pending'}
                   {link.feePaymentHash && <> (<code>{link.feePaymentHash.slice(0, 18)}…</code>)</>}
+                  {link.paidAt && <> · paid {new Date(link.paidAt).toLocaleString()}</>}
                 </>
+              )}
+              {link.status === 'paused' && (
+                <span className="hint"> — buyers cannot pay this link until you resume it.</span>
               )}
               <br />
               <input readOnly value={url} size={72} onFocus={(e) => e.target.select()} />{' '}
-              <button onClick={() => void navigator.clipboard.writeText(url)}>Copy</button>{' '}
+              <button
+                className="secondary"
+                onClick={() => {
+                  void navigator.clipboard.writeText(url)
+                  setCopiedId(link.id)
+                  setTimeout(() => setCopiedId(''), 2000)
+                }}
+              >
+                {copiedId === link.id ? 'Copied ✓' : 'Copy'}
+              </button>{' '}
               {link.status === 'active' && (
-                <button onClick={() => void pauseLink(link.id)}>Pause</button>
+                <button
+                  className="secondary"
+                  onClick={() => void runAction('Pause link', () => pauseLink(link.id))}
+                >
+                  Pause
+                </button>
               )}
               {link.status === 'paused' && (
-                <button onClick={() => void resumeLink(link.id)}>Resume</button>
+                <button onClick={() => void runAction('Resume link', () => resumeLink(link.id))}>
+                  Resume
+                </button>
+              )}
+              {link.status === 'paid' && link.feeStatus !== 'paid' && (
+                <span className="fee-box">
+                  <input
+                    placeholder="Paste the 1% fee invoice (fibt1…)"
+                    value={feeInvoices[link.id] ?? ''}
+                    onChange={(e) =>
+                      setFeeInvoices((prev) => ({ ...prev, [link.id]: e.target.value }))
+                    }
+                    size={34}
+                  />{' '}
+                  <button
+                    disabled={busy === `fee-${link.id}` || !(feeInvoices[link.id] ?? '').trim()}
+                    onClick={() =>
+                      void runAction('Pay fee', async () => {
+                        setBusy(`fee-${link.id}`)
+                        try {
+                          await payFee(link.id, (feeInvoices[link.id] ?? '').trim())
+                        } finally {
+                          setBusy('')
+                        }
+                      })
+                    }
+                  >
+                    {busy === `fee-${link.id}`
+                      ? 'Paying fee…'
+                      : `Pay 1% fee (${feeFor(link.priceCkb)} CKB)`}
+                  </button>
+                </span>
               )}
               <br />
               <small>

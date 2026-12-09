@@ -2,13 +2,22 @@
 // Merchant view (#/): create links, track sales. Buyer view (#/pay?…):
 // the product page a link opens. Payments settle over Fiber Network
 // channels on CKB testnet; the WASM nodes run entirely in the browser.
+import { useEffect, useState } from 'react'
 import SellerDashboard from './components/SellerDashboard'
 import PayPage from './components/PayPage'
 
 function App() {
+  // Re-render on hash change so opening a second payment link in the
+  // same tab shows the new product instead of the previous receipt.
+  const [hash, setHash] = useState(window.location.hash)
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
   const isPayView =
-    window.location.hash.startsWith('#/pay') ||
-    new URLSearchParams(window.location.search).has('invoice')
+    hash.startsWith('#/pay') || new URLSearchParams(window.location.search).has('invoice')
 
   return (
     <main>

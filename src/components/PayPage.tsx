@@ -8,6 +8,7 @@ import {
   payInvoice,
   setRouteHint,
   getCkbBalanceCkb,
+  friendlyPaymentError,
   hexToCkb,
   type RunningNode,
   type Channel,
@@ -89,7 +90,14 @@ export default function PayPage() {
       pushLog('Connected.')
       if (link) {
         const parsed = await parseInvoice(node, link.invoice).catch(() => null)
-        if (parsed) pushLog(`Invoice verified: ${hexToCkb(parsed.invoice.amount ?? '0x0')} CKB.`)
+        if (parsed) {
+          pushLog(`Invoice verified: ${hexToCkb(parsed.invoice.amount ?? '0x0')} CKB.`)
+        } else {
+          pushLog('Invoice could not be read — the link may be incomplete or expired.')
+          setError(
+            'This payment link could not be read — it may be incomplete or expired. Ask the seller for a fresh link.',
+          )
+        }
       }
       setPhase('ready')
       await refresh()
@@ -116,21 +124,69 @@ export default function PayPage() {
   const pay = useCallback(async () => {
     const node = nodeRef.current
     if (!node || !link) throw new Error('Node or link missing')
+    // Pre-flight: a channel that cannot cover the price should say so in
+    // plain words before any payment attempt is made.
+    const ready = (await listChannels(node)).find(
+      (c) => c.state.state_name === 'ChannelReady',
+    )
+    if (!ready) {
+      const message =
+        'Your payment channel is not ready yet. Channel setup confirms on-chain and usually takes a few minutes — wait for "ChannelReady" below, then pay.'
+      setError(message)
+      setPhase('failed')
+      pushLog(`Payment not attempted: ${message}`)
+      throw new Error(message)
+    }
+    const spendable = hexToCkb(ready.local_balance)
+    if (spendable < link.amountCkb) {
+      const message =
+        `Your channel holds ${spendable.toLocaleString()} CKB, but this payment needs ` +
+        `${link.amountCkb} CKB (plus a small routing fee). Top up the channel and try again — nothing was charged.`
+      setError(message)
+      setPhase('failed')
+      pushLog(`Payment not attempted: ${message}`)
+      throw new Error(message)
+    }
     setPhase('paying')
+    setError(null)
     try {
       const result = await payInvoice(node, link.invoice, pushLog)
       setPayment(result)
-      setPhase(result.status === 'Success' ? 'paid' : 'failed')
+      if (result.status === 'Success') {
+        setPhase('paid')
+      } else {
+        setError(friendlyPaymentError(result.failed_error ?? 'payment failed'))
+        setPhase('failed')
+      }
       await refresh()
       return result
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e)
-      setError(message)
+      setError(friendlyPaymentError(message))
       setPhase('failed')
       pushLog(`Payment failed: ${message}`)
       throw e
     }
   }, [link, pushLog, refresh])
+
+  // A buyer may open a second payment link in the same tab (e.g. the
+  // seller resumed a paused link and sent the new URL). The node stays
+  // running; only the product/payment state resets for the new invoice.
+  const invoiceKey = link?.invoice
+  const prevInvoiceRef = useRef(invoiceKey)
+  useEffect(() => {
+    if (prevInvoiceRef.current === invoiceKey) return
+    prevInvoiceRef.current = invoiceKey
+    setPayment(null)
+    setError(null)
+    if (nodeRef.current) {
+      setPhase('ready')
+      pushLog('New payment link opened.')
+      void refresh()
+    } else {
+      setPhase('idle')
+    }
+  }, [invoiceKey, pushLog, refresh])
 
   useEffect(() => {
     window.__paylinkPay = {
@@ -187,22 +243,51 @@ export default function PayPage() {
           </>
         )}
         {phase === 'ready' && readyChannel && (
-          <button onClick={() => void pay()}>Pay {link.amountCkb} CKB now</button>
+          <>
+            <p className="hint">
+              Your channel balance: {hexToCkb(readyChannel.local_balance).toLocaleString()} CKB ·
+              this payment: {link.amountCkb} CKB + a small routing fee.
+            </p>
+            <button onClick={() => void pay()}>Pay {link.amountCkb} CKB now</button>
+          </>
         )}
-        {phase === 'paying' && <p>Paying…</p>}
+        {phase === 'paying' && <p>Paying… routing over Fiber channels, this takes a few seconds.</p>}
         {phase === 'paid' && payment && (
           <div className="receipt">
             <h3>Paid ✓</h3>
             <p>
               {link.item} — {link.amountCkb} CKB to {link.merchant}
               <br />
-              Payment hash: <code>{payment.payment_hash}</code>
+              {new Date().toLocaleString()}
               <br />
-              Routing fee: {hexToCkb(payment.fee)} CKB · settled over Fiber on CKB testnet
+              Payment hash: <code>{payment.payment_hash}</code>{' '}
+              <button
+                className="secondary"
+                onClick={() => void navigator.clipboard.writeText(payment.payment_hash)}
+              >
+                Copy
+              </button>
+              <br />
+              Routing fee: {hexToCkb(payment.fee)} CKB · settled over Fiber on CKB testnet.
+              Keep the payment hash as your receipt — the seller can verify it on their node.
             </p>
           </div>
         )}
-        {phase === 'failed' && <p className="error">Payment did not settle. {error ?? payment?.failed_error ?? ''}</p>}
+        {phase === 'failed' && (
+          <>
+            <p className="error">{error ?? 'Payment did not settle.'}</p>
+            <button
+              className="secondary"
+              onClick={() => {
+                setError(null)
+                setPhase('ready')
+                void refresh()
+              }}
+            >
+              Try again
+            </button>
+          </>
+        )}
         {error && phase === 'error' && <p className="error">Error: {error}</p>}
       </section>
 

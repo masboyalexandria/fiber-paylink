@@ -421,6 +421,32 @@ async function tryHintedRoute(
   return node.fiber.sendPaymentWithRouter({ invoice: invoiceAddress, router: built.router_hops })
 }
 
+/**
+ * Translate raw Fiber/node errors into words a merchant or buyer can act
+ * on. The raw message is kept in the activity log for debugging; the UI
+ * shows this version. Order matters: specific causes first.
+ */
+export function friendlyPaymentError(raw: string): string {
+  const m = raw.toLowerCase()
+  if (/cancel/.test(m))
+    return 'This payment link was paused by the seller, so its invoice was cancelled. Ask the seller to resume the link, then pay the new link.'
+  if (/expired|expiry/.test(m))
+    return 'This invoice has expired. Ask the seller for a fresh payment link.'
+  if (/already exists|already paid|session.*success|duplicate/.test(m))
+    return 'This invoice was already paid — paying twice is blocked, and you were not charged again.'
+  if (/insufficient|not enough|balance|liquidity|amount exceeds/.test(m))
+    return 'Your payment channel does not hold enough CKB for this payment. Top up the channel (or open a bigger one) and try again.'
+  if (/no path|route|pathfind/.test(m))
+    return 'No payment route is available right now — the network graph may still be syncing, or the hub has no liquidity toward the seller. Wait a minute and try again.'
+  if (/channel.*not.*ready|no channel|channel.*closed/.test(m))
+    return 'Your payment channel is not ready yet. Channel setup confirms on-chain and usually takes a few minutes.'
+  if (/parse|invalid invoice|decode/.test(m))
+    return 'This payment link looks invalid or incomplete. Ask the seller to copy the full link again.'
+  if (/timeout|timed out|network|fetch|connect/.test(m))
+    return 'The payment node could not reach the network. Check your connection and try again — no payment was sent.'
+  return 'The payment did not settle. No CKB left your channel for this attempt — check the activity log below, then try again.'
+}
+
 /** Poll an invoice until it reaches the wanted status (or timeout). */
 export async function waitInvoiceStatus(
   node: RunningNode,

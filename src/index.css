@@ -174,3 +174,97 @@ footer {
   font-size: 0.85rem;
   color: #667085;
 }
+
+button.secondary {
+  background: #fff;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: #f4f0ff;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.badge-active {
+  background: #eef4ff;
+  color: #3538cd;
+}
+
+.badge-paid {
+  background: #ecfdf3;
+  color: var(--ok);
+}
+
+.badge-paused {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.fee-box {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+
+.link-row input[readonly] {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Phones: merchants share links from chat apps and buyers pay from
+   phones, so tap targets and full-width fields matter more than density. */
+@media (max-width: 640px) {
+  #root {
+    padding: 1.2rem 0.8rem 2rem;
+  }
+
+  header h1 {
+    font-size: 1.8rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .card.product {
+    padding: 1.1rem;
+  }
+
+  .card.product h2 {
+    font-size: 1.45rem;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+  }
+
+  input {
+    min-height: 40px;
+    box-sizing: border-box;
+  }
+
+  .link-row input[readonly] {
+    width: 100%;
+    margin-bottom: 0.4rem;
+  }
+
+  .fee-box input {
+    width: 100%;
+  }
+
+  label input {
+    max-width: 100%;
+  }
+}

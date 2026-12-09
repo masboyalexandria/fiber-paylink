@@ -62,9 +62,10 @@ the one-time channel setup, which the product explains in plain words.
    the payment hash; the merchant's dashboard flips the link to *paid*
    by polling `getInvoice` on their own node — no trusted server in
    between.
-6. **Fee.** PayLink takes 1% per successful payment. In this build the
-   fee settles as a separate Fiber payment from the merchant to the
-   platform node against a fee invoice, so the split is provable from
+6. **Fee.** PayLink takes 1% per successful payment. The paid link in
+   the merchant dashboard shows a fee box: paste the platform's fee
+   invoice, click **Pay 1% fee**, and the fee settles as its own Fiber
+   payment from merchant to platform — so the split is provable from
    the same hashes as the sale. (In production the platform's LSP would
    issue fee invoices automatically; here a platform node tab plays that
    role. The settlement itself is real either way.)
@@ -102,16 +103,25 @@ the one-time channel setup, which the product explains in plain words.
 Working on CKB testnet (see `BUILD-LOG.md` and `evidence/` for hashes):
 
 - WASM node boot, peer connection, channel opening with on-chain funding
-- Payment-link creation, pause (invoice cancel) and resume
+- Payment-link creation, pause (invoice cancel) and resume — proven
+  end-to-end on 9 Dec: paying a paused link fails with the invoice
+  `Cancelled` on the merchant's node and no funds move; resuming issues
+  a fresh invoice that settles normally
 - Buyer payment settling over channels; merchant sale detection
-- 1% fee settlement merchant → platform
-- Failure behaviour: paying a settled or cancelled invoice fails cleanly
+- 1% fee settlement merchant → platform, paid from a visible
+  "Pay 1% fee" action on the paid link in the dashboard
+- Failure behaviour in plain words: paying a settled or cancelled
+  invoice fails cleanly, and a payment larger than the buyer's channel
+  balance is refused before any attempt, naming both amounts
+- Phone layout: the buyer product page and receipt are designed for a
+  390px screen, because buyers arrive from chat apps
 
 Not yet / limitations:
 
 - Prices are in testnet CKB; no fiat or stablecoin pricing yet
-- The fee invoice is issued by a platform node the operator runs; the
-  production version automates this in the LSP
+- The fee invoice is still issued by a platform node the operator runs
+  (the merchant pays it from the dashboard); the production version
+  automates fee invoicing in the LSP
 - Channel liquidity depends on the hub's auto-accept funding; a
   production deployment runs its own LSP with managed liquidity
 - No refunds flow yet (a refund is a new payment back; the UX is not built)
@@ -139,9 +149,11 @@ Then:
 3. Create a payment link (product + price), copy it.
 4. Open the link in a second browser/profile. Claim faucet CKB for the
    buyer address, open the buyer's channel, then **Pay**.
-5. Watch the merchant dashboard flip the link to *paid*, then settle the
-   1% fee against a fee invoice from a platform node
-   (`?identity=platform` on the dashboard URL).
+5. Watch the merchant dashboard flip the link to *paid*. Then settle the
+   1% fee: open a platform node (`?identity=platform` on the dashboard
+   URL), create a fee link for 1% of the price, paste that invoice into
+   the paid link's fee box on the merchant dashboard, and click
+   **Pay 1% fee**.
 
 Endpoints used by default: CKB RPC `https://testnet.ckbapp.dev/`, hub
 peer `thrall.fiber.channel` (WSS). Testnet explorer:
@@ -161,6 +173,10 @@ Every claim above is tied to a reproducible artifact:
   the two-browser rehearsals.
 - `scripts-e2e-core.mjs` — the harness that drives the real UI through
   the full sale + fee + failure scenarios.
+- `scripts-e2e-product.mjs` — the product-phase harness: pause blocks
+  payment, resume settles, insufficient balance is refused in plain
+  words, and the buyer flow is checked at phone width
+  (`evidence/2026-12-09-product-e2e.json`).
 
 ## Team
 

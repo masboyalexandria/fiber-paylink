@@ -205,8 +205,11 @@ export default function PayPage() {
   })
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('autostart') === '1') {
+    const search = new URLSearchParams(window.location.search)
+    const hashQuery = window.location.hash.includes('?')
+      ? new URLSearchParams(window.location.hash.split('?')[1])
+      : new URLSearchParams()
+    if (search.get('autostart') === '1' || hashQuery.get('autostart') === '1') {
       const t = setTimeout(() => void start(), 300)
       return () => clearTimeout(t)
     }

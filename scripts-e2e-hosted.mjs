@@ -152,6 +152,17 @@ try {
   );
 
   await buyer.page.goto(`${BASE}/?autostart=1&identity=buyer`, { waitUntil: "networkidle2", timeout: 180000 });
+  await waitFor(
+    buyer.page,
+    () => {
+      const s = window.__paylink;
+      return s?.phase === "running" && s.pubkey
+        ? { ok: true, pubkey: s.pubkey }
+        : { ok: false, phase: s?.phase, error: s?.error, log: s?.log?.slice(-5) };
+    },
+    300000,
+    "hosted buyer boot",
+  );
   await fire(buyer.page, `window.__paylink.actions.openChannel(1500)`);
   const buyerChannel = await awaitJob(buyer.page, 25 * 60000, "hosted buyer channel");
   const buyerBefore = localCkb(buyerChannel);
@@ -162,6 +173,7 @@ try {
   record("hosted payment link created", { link });
 
   const payParams = new URLSearchParams({
+    autostart: "1",
     invoice: link.invoice,
     item: link.item,
     amount: String(link.priceCkb),

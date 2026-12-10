@@ -1,30 +1,113 @@
 {
   "run": "hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)",
-  "startedAt": "2026-12-10T03:06:44.751Z",
+  "startedAt": "2026-12-10T06:12:33.454Z",
   "base": "https://fiber-paylink.vercel.app",
   "steps": [
     {
+      "step": "hosted merchant node booted (public endpoints)",
+      "at": "2026-12-10T06:12:51.186Z",
+      "ok": true,
+      "pubkey": "03bcb0561b8b134051831ad96fd70e90103af99ac5374768172d78a822359aab01",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad"
+    },
+    {
+      "step": "hosted merchant channel ready via public LSP WSS",
+      "at": "2026-12-10T06:14:03.306Z",
+      "channel": {
+        "channel_id": "0x9b1148466f5a51ba72d652b7cf3ce5e3df52b476f483abb8225da0534297ba92",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0xb88c320dd57df5fd9d530b3b7dfb48bfcc0cbebab1e2f596c2f22762b299561900000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x7c63d0e5fece0a80e7ee04ad7d25c1f73049ce2fe11987312ac43f7ab84a3560",
+        "created_at": "0x1a25e954789",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "hosted buyer channel ready",
+      "at": "2026-12-10T06:16:11.302Z",
+      "channel": {
+        "channel_id": "0x5362a0c74dad0f303952ecda591689f3b8889983eb718f90459241adf26f163c",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x05288228a3aba80f3e2a1af171f6c51ada5bb3f04419385cb676273768cc184600000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0xc72c69b1f87bde80ccdc0e9c6701308235a23c9ef301d735b7cfa294bfe565ef",
+        "created_at": "0x1a25e969753",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      },
+      "buyerBefore": 1400
+    },
+    {
+      "step": "hosted payment link created",
+      "at": "2026-12-10T06:16:14.308Z",
+      "link": {
+        "id": "a9cc7b4f",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vk20y7lq6s2yedy07v0pwhlmd5yeemgttllmqlem4f66njt4rjx2h8yere9m6slgtyl2g39jw88jg87pjhf2vkhanp8nhjx4shj8xl73qualyfca93txljl6pyheysnax7vjzkw6nucy9jtzcx90hcs6a7dzryuys72tcrwxghctclv8nw7c9k249572gkwrzhkx9mh72s3rl0fg9e4x863a2e92wlj2wy78f43gh3q7qjjlsn6w5vqzklk4pk624yhxflcdsrxfx6qxy9hw6fglgsvjag8kk5aqz6rlr34sp3q20p7dvunt2qfmxp7jft5zkthhdes6m7sv8q4cqd83e4c",
+        "paymentHash": "0xa9cc7b4f8b149f3b138a19dcf08043cad3bebe8ffc6dffe3348d034418c02d44",
+        "status": "active",
+        "createdAt": "2026-12-10T06:16:11.329Z"
+      }
+    },
+    {
       "step": "diagnosis seller",
-      "at": "2026-12-10T03:11:58.748Z",
+      "at": "2026-12-10T06:26:17.082Z",
       "state": {
         "paylink": {
-          "phase": "error",
+          "phase": "running",
           "log": [
-            "3:06:57 AM Starting shop node (Fiber WASM)…",
-            "3:07:02 AM Node running. CKB address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad",
-            "3:09:02 AM Error: Hub peer 026e838fdb7904a5… not connected: null"
+            "2:12:41 PM Starting shop node (Fiber WASM)…",
+            "2:12:46 PM Node running. CKB address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad",
+            "2:12:49 PM Connected to Fiber hub peer.",
+            "2:12:51 PM Opening channel to hub with 1500 CKB…",
+            "2:12:51 PM Channel opening started (temporary id 0xbe81e9271ec6db35…)",
+            "2:12:56 PM Channel 0x9b1148466f5a51ba… state: CollaboratingFundingTx · funding outpoint 0x262850d1c68dd8ef1f47cca7…",
+            "2:13:11 PM Channel 0x9b1148466f5a51ba… state: AwaitingTxSignatures · funding outpoint 0xb88c320dd57df5fd9d530b3b…",
+            "2:13:56 PM Channel 0x9b1148466f5a51ba… state: AwaitingChannelReady · funding outpoint 0xb88c320dd57df5fd9d530b3b…",
+            "2:14:01 PM Channel 0x9b1148466f5a51ba… state: ChannelReady · funding outpoint 0xb88c320dd57df5fd9d530b3b…",
+            "2:14:01 PM Channel ready. Local balance 1400 CKB, remote 400 CKB.",
+            "2:16:11 PM Payment link created for \"Sesi Konsultasi Toko Online\" (4 CKB)."
           ],
-          "error": "Hub peer 026e838fdb7904a5… not connected: null"
+          "error": null
         },
         "pay": null
       }
     },
     {
       "step": "diagnosis buyer",
-      "at": "2026-12-10T03:11:59.084Z",
+      "at": "2026-12-10T06:26:17.299Z",
       "state": {
         "paylink": null,
-        "pay": null
+        "pay": {
+          "phase": "idle",
+          "log": [],
+          "error": null
+        }
       }
     }
   ],
@@ -33,12 +116,17 @@
       "name": "hosted page is cross-origin isolated",
       "ok": true,
       "detail": "crossOriginIsolated=true"
+    },
+    {
+      "name": "merchant channel is to the PayLink LSP",
+      "ok": true,
+      "detail": "channel peer 026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc"
     }
   ],
   "screenshots": [
     "evidence/2026-12-10-hosted-failure-seller.png",
     "evidence/2026-12-10-hosted-failure-buyer.png"
   ],
-  "finishedAt": "2026-12-10T03:11:58.719Z",
-  "verdict": "FAILED: Timeout in hosted seller boot: {\"ok\":false,\"phase\":\"error\",\"error\":\"Hub peer 026e838fdb7904a5… not connected: null\",\"log\":[\"3:06:57 AM Starting shop node (Fiber WASM)…\",\"3:07:02 AM Node running. CKB address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad\",\"3:09:02 AM Error: Hub peer 026e838fdb7904a5… not connected: null\"]}"
+  "finishedAt": "2026-12-10T06:26:17.048Z",
+  "verdict": "FAILED: Timeout in hosted buyer pay page ready: {\"ok\":false,\"phase\":\"idle\",\"error\":null}"
 }

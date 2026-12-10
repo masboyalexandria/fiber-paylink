@@ -667,3 +667,10 @@ Interim state: Vercel env still points at the Pinggy host (harmless;
 the page boots and explains itself). The 11 Dec run builds the
 Workers relay, lands the stable endpoint, re-runs this rehearsal to
 green, and only then is the hosted demo judge-tryable end to end.
+
+## 10 Dec 2026 — HOSTED PROVEN (public judge path)
+- Cloudflare Workers relay deployed (fiber-paylink-relay.masboyalexandria.workers.dev, /health ok); Vercel env VITE_PAYLINK_LSP_WSS switched to the relay WSS; deploy dpl_AYr6qHSGTdyq84bUF6A5RHcJksyQ READY.
+- Hosted rehearsal GREEN (evidence/2026-12-10-hosted-rehearsal.json): merchant + buyer channels opened via public LSP WSS, 4 CKB sale settled (paymentHash 0x71aa1464bc4363d4d67a7728f159d9e4173f8c0b55418a31d69f74db70c39d61, paid 06:42:48Z), 1% fee 0.04 CKB settled (feePaymentHash 0xb56bfb25a1c6343a5eebd505377c2defe4527bb9ffcf5184cabc239addb0dccf). Verdict: HOSTED PROVEN.
+- Fixes along the way: LSP auto-accept funding 2000->500 CKB (free balance was 1999.99); test identities refilled 100,000 CKB each from Nervos Pudge Faucet; PayPage autostart now honors hash-query params (commit dfafad1).
+- Endpoint guard: relay/guard.sh + cron fiber-lsp-guard every 30m (restarts fnn/relay agent/RPC relay if down; silent when healthy).
+- Pending: Cloudflare token rotation (exposed in chat/email 10 Dec) — night session; demo video re-record at hosted URL; Matthew frozen package 14 Dec.

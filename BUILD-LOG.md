@@ -573,7 +573,7 @@ back from the live URL.
   **READY** with aliases `fiber-paylink.vercel.app`,
   `fiber-paylink-mas-boy1.vercel.app`,
   `fiber-paylink-git-main-mas-boy1.vercel.app`.
-- **Hosted URL: https://fiber-paylink.vercel.app** — verified live:
+- **Hosted URL:** https://fiber-paylink.vercel.app — verified live:
   HTTP 200 with `Cross-Origin-Opener-Policy: same-origin` +
   `Cross-Origin-Embedder-Policy: require-corp` (from `vercel.json`),
   no auth wall. Clean-browser check (fresh profile, no overrides):
@@ -611,3 +611,59 @@ back from the live URL.
   public RPC + tunnel WSS only, no local overrides): results appended
   in the 11 Dec run log once the env-baked deployment is READY; the
   rehearsal script is `scripts-e2e-hosted.mjs`.
+
+### 7. Hosted rehearsal — FAILED at hub connect; root cause proven (Pinggy interstitial)
+
+`scripts-e2e-hosted.mjs` ran the judge path against
+https://fiber-paylink.vercel.app (env-baked LSP WSS, public CKB RPC,
+no overrides). Result (`evidence/2026-12-10-hosted-rehearsal.json`):
+page cross-origin isolated ✓, WASM node booted with the correct
+merchant address ✓, then `Hub peer 026e838f… not connected` after the
+2-minute connect window. Diagnosis, isolated step by step:
+
+- A raw WSS handshake through the Pinggy tunnel **opens** from a
+  non-browser client (no Origin, and with Origin) — the tunnel and
+  fnn both work.
+- The same handshake with a **browser User-Agent returns HTTP 200**
+  (Pinggy's free-tier interstitial page) instead of a WebSocket
+  upgrade. Browsers cannot set custom headers on WebSocket
+  constructors, so no client-side bypass exists. Tunnel byte counters
+  confirm browser connections arrive and die immediately.
+- Conclusion: anonymous Pinggy tunnels cannot carry browser WSS.
+  The hosted page loads and boots for judges today, but hosted
+  payments cannot settle until the LSP gets a stable public WSS
+  endpoint without an interstitial. Local E2E (13/13) and the demo
+  video remain the settlement proof in the meantime; nothing about
+  the product code is implicated.
+
+Routes assessed for the stable endpoint:
+
+- **Cloudflare Workers relay (chosen).** A Worker + Durable Object
+  splices judge-browser WSS connections to an outbound WSS the VM
+  dials to the Worker (Node + proxy agent, the proven egress path),
+  which pipes to fnn:8229. Free tier, stable `*.workers.dev`
+  hostname, no interstitial, transport-only trust (libp2p identity
+  is cryptographic). Needs Mas's Cloudflare account + one wrangler
+  OAuth tap — prepared as the 11 Dec night-session hand step; worker
+  code + deploy script are written before that session so his part
+  is two taps.
+- **Vercel Sandbox running fnn (alternative, to evaluate 11 Dec).**
+  Sandboxes expose ports at public URLs with real TLS and persistent
+  snapshots; the LSP data dir could migrate so channels survive.
+  Open questions before use: sandbox session lifetime vs the
+  multi-day judging window, snapshot/restore cadence, and cost on
+  the hobby plan. Evaluate on 11 Dec; adopt only if lifetime + cost
+  are clearly safe.
+- Dead ends recorded so they are not retried: cloudflared quick
+  tunnels (static Go binary ignores the egress proxy; argotunnel
+  edge unreachable from this VM; /etc/hosts is read-only and nft is
+  not permitted, so transparent SNI redirection is impossible —
+  `scripts-sni-proxy.mjs` kept as the attempt record), Tailscale
+  connector (client-only, accepts no inbound), SSH to port 22
+  (egress CONNECT to 22 is blocked; 443 works, which is how Pinggy
+  was reached).
+
+Interim state: Vercel env still points at the Pinggy host (harmless;
+the page boots and explains itself). The 11 Dec run builds the
+Workers relay, lands the stable endpoint, re-runs this rehearsal to
+green, and only then is the hosted demo judge-tryable end to end.

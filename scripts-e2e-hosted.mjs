@@ -49,6 +49,11 @@ async function newSeededPage(identity) {
       "--no-sandbox",
       "--disable-dev-shm-usage",
       "--proxy-server=http://127.0.0.1:18080",
+      // VM egress plumbing only: the VM proxy intercepts TLS with its
+      // own CA, which headless Chrome rejects. Judge browsers reach
+      // Vercel/Pinggy directly with public certs; endpoint identity
+      // here is pinned by deployment SHA + asset checks instead.
+      "--ignore-certificate-errors",
     ],
   });
   const page = await browser.newPage();

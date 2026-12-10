@@ -1,0 +1,44 @@
+{
+  "run": "hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)",
+  "startedAt": "2026-12-10T03:06:44.751Z",
+  "base": "https://fiber-paylink.vercel.app",
+  "steps": [
+    {
+      "step": "diagnosis seller",
+      "at": "2026-12-10T03:11:58.748Z",
+      "state": {
+        "paylink": {
+          "phase": "error",
+          "log": [
+            "3:06:57 AM Starting shop node (Fiber WASM)…",
+            "3:07:02 AM Node running. CKB address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad",
+            "3:09:02 AM Error: Hub peer 026e838fdb7904a5… not connected: null"
+          ],
+          "error": "Hub peer 026e838fdb7904a5… not connected: null"
+        },
+        "pay": null
+      }
+    },
+    {
+      "step": "diagnosis buyer",
+      "at": "2026-12-10T03:11:59.084Z",
+      "state": {
+        "paylink": null,
+        "pay": null
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "hosted page is cross-origin isolated",
+      "ok": true,
+      "detail": "crossOriginIsolated=true"
+    }
+  ],
+  "screenshots": [
+    "evidence/2026-12-10-hosted-failure-seller.png",
+    "evidence/2026-12-10-hosted-failure-buyer.png"
+  ],
+  "finishedAt": "2026-12-10T03:11:58.719Z",
+  "verdict": "FAILED: Timeout in hosted seller boot: {\"ok\":false,\"phase\":\"error\",\"error\":\"Hub peer 026e838fdb7904a5… not connected: null\",\"log\":[\"3:06:57 AM Starting shop node (Fiber WASM)…\",\"3:07:02 AM Node running. CKB address ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad\",\"3:09:02 AM Error: Hub peer 026e838fdb7904a5… not connected: null\"]}"
+}

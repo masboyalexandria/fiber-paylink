@@ -85,8 +85,11 @@ the one-time channel setup, which the product explains in plain words.
   directly to each other. Both channel to a hub — the public testnet
   node (thrall.fiber.channel) by default, or our own `fnn` LSP when we
   need controlled liquidity. The app treats the hub as configuration
-  (`?hub=` / `?peer=` overrides exist for testing; production links use
-  the defaults).
+  (`?hub=` / `?peer=` overrides exist for testing; the hosted demo
+  build points at the PayLink LSP through `VITE_PAYLINK_LSP_WSS` /
+  `VITE_PAYLINK_HUB_PUBKEY` build-time env vars, because the public
+  hub auto-accepts channels with zero inbound liquidity — proven on
+  8 Dec, see `BUILD-LOG.md`).
 - **Invoices are the source of truth, not a database.** A link's status
   is whatever the merchant's node says the invoice status is. Pausing a
   link cancels the invoice on the node; there is no separate "paused"
@@ -115,6 +118,17 @@ Working on CKB testnet (see `BUILD-LOG.md` and `evidence/` for hashes):
   balance is refused before any attempt, naming both amounts
 - Phone layout: the buyer product page and receipt are designed for a
   390px screen, because buyers arrive from chat apps
+- QR + chat sharing (10 Dec): every link row offers Copy, WhatsApp,
+  Telegram and a QR code generated locally in the browser (no QR
+  service sees the link); the buyer page offers the same share row so
+  a buyer can move the link to their phone
+- New-merchant guidance (10 Dec): the dashboard always names the one
+  next step — start node → free faucet CKB (with a copyable address)
+  → open channel (with the on-chain wait explained) → create the
+  first link; the buyer page leads with merchant, product and price,
+  then three plain steps and an explicit "if a payment fails, nothing
+  is charged" promise. Verified by 13/13 harness assertions on
+  10 Dec (`evidence/2026-12-10-product-e2e.json`)
 
 Not yet / limitations:
 
@@ -175,8 +189,18 @@ Every claim above is tied to a reproducible artifact:
   the full sale + fee + failure scenarios.
 - `scripts-e2e-product.mjs` — the product-phase harness: pause blocks
   payment, resume settles, insufficient balance is refused in plain
-  words, and the buyer flow is checked at phone width
-  (`evidence/2026-12-09-product-e2e.json`).
+  words, the buyer flow is checked at phone width, and the QR/share +
+  new-merchant guidance UI is asserted in the DOM
+  (`evidence/2026-12-09-product-e2e.json`,
+  `evidence/2026-12-10-product-e2e.json`).
+- [`docs/EVIDENCE-MANIFEST.md`](docs/EVIDENCE-MANIFEST.md) — every
+  settled sale linked end to end (link → invoice hash → settlement
+  preimage → fee hash → channel funding txs on Pudge), generated from
+  the evidence files by `scripts-evidence-manifest.mjs`.
+- [`docs/PAYMENT-FLOW.md`](docs/PAYMENT-FLOW.md) — payment flow and
+  trust boundaries for independent review;
+  [`docs/REVIEW-SCENARIOS.md`](docs/REVIEW-SCENARIOS.md) — success and
+  failure scenarios with expected results stated in advance.
 
 ## Team
 
@@ -195,7 +219,8 @@ Every claim above is tied to a reproducible artifact:
 2. Production LSP with managed liquidity and automatic fee invoicing.
 3. Refunds and partial refunds as first-class payments.
 4. Merchant accounts (multi-device shops, payout to on-chain wallet).
-5. QR codes and share cards for WhatsApp/Instagram selling.
+5. Share cards with product images for WhatsApp/Instagram selling
+   (QR codes and chat share links shipped 10 Dec).
 6. Mainnet launch for Indonesian micro-sellers, then regional expansion.
 
 ## References

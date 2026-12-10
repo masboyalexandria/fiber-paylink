@@ -19,6 +19,14 @@ import { ccc } from '@ckb-ccc/core'
 
 export const CKB_RPC_URL = 'https://testnet.ckbapp.dev/'
 
+/** Hosted-demo LSP override, baked in at build time (Vercel env vars).
+ *  The public thrall hub auto-accepts channels with zero inbound
+ *  liquidity (proven 8 Dec), so the hosted demo must dial the PayLink
+ *  LSP over its public WSS address instead. Local builds leave these
+ *  unset and use the public peers; ?peer=&hub= overrides still win. */
+const ENV_LSP_WSS = import.meta.env.VITE_PAYLINK_LSP_WSS as string | undefined
+const ENV_HUB_PUBKEY = import.meta.env.VITE_PAYLINK_HUB_PUBKEY as string | undefined
+
 /** Endpoint overrides for local test harnesses (e.g. ?rpc=…&peer=…&hub=…).
  *  Production defaults are used when no override is present. */
 function endpointOverrides(): { rpcUrl: string; peers: string[]; hubPubkey: string } {
@@ -28,8 +36,8 @@ function endpointOverrides(): { rpcUrl: string; peers: string[]; hubPubkey: stri
   const hub = params.get('hub')
   return {
     rpcUrl: rpc ?? CKB_RPC_URL,
-    peers: peer ? [peer] : PUBLIC_WSS_PEERS,
-    hubPubkey: hub ?? PUBLIC_HUB_PUBKEY,
+    peers: peer ? [peer] : ENV_LSP_WSS ? [ENV_LSP_WSS] : PUBLIC_WSS_PEERS,
+    hubPubkey: hub ?? ENV_HUB_PUBKEY ?? PUBLIC_HUB_PUBKEY,
   }
 }
 
@@ -98,8 +106,10 @@ export async function startNode(identity: Identity): Promise<RunningNode> {
   config.setIn(['fiber', 'announce_listening_addr'], 'false')
   // A locally-hosted LSP announces private (127.0.0.1) addresses; without
   // this, gossip policy rejects its announcements and pathfinding never
-  // learns its channels. Public hubs are unaffected.
-  if (peers.some((p) => p.includes('127.0.0.1'))) {
+  // learns its channels. The same applies when the LSP is reached through
+  // a WSS tunnel: its gossip still carries private addresses. Public hubs
+  // are unaffected.
+  if (peers.some((p) => p.includes('127.0.0.1')) || ENV_LSP_WSS) {
     config.setIn(['fiber', 'announce_private_addr'], 'true')
   }
   await fiber.start(

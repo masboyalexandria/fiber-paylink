@@ -19,6 +19,7 @@ import {
   type Channel,
 } from '../lib/fiber'
 import { buildPaymentLink } from '../lib/links'
+import QrShare from './QrShare'
 import {
   loadLinks,
   saveLinks,
@@ -73,7 +74,7 @@ export default function SellerDashboard() {
   const [funding, setFunding] = useState('1500')
   const [busy, setBusy] = useState('')
   const [feeInvoices, setFeeInvoices] = useState<Record<string, string>>({})
-  const [copiedId, setCopiedId] = useState('')
+  const [addressCopied, setAddressCopied] = useState(false)
   const [lastChecked, setLastChecked] = useState('')
   const nodeRef = useRef<RunningNode | null>(null)
   const linksRef = useRef(links)
@@ -321,11 +322,52 @@ export default function SellerDashboard() {
   }, [])
 
   const readyChannel = channels.find((c) => c.state.state_name === 'ChannelReady')
+  const pendingChannel = channels.find(
+    (c) => !c.state.state_name.includes('Closed') && c.state.state_name !== 'ChannelReady',
+  )
   const sales = links.filter((l) => l.status === 'paid')
   const totalSales = sales.reduce((sum, l) => sum + l.priceCkb, 0)
 
+  // New-merchant guidance: always name the single next step, in order.
+  // A channel needs at least ~100 CKB on-chain to open (hub minimum);
+  // the default funding below is 1,500 CKB so one channel covers many
+  // sales plus the 1% fees.
+  const needsFaucet = phase === 'running' && ckbBalance !== null && ckbBalance < 100 && !readyChannel
+  const channelLocalCkb = readyChannel ? hexToCkb(readyChannel.local_balance) : null
+  const nextStep =
+    phase !== 'running'
+      ? 'Step 1 of 4: start your shop node. It runs in this browser tab — nothing to install.'
+      : needsFaucet
+        ? 'Step 2 of 4: get free testnet CKB from the faucet (about a minute), then open your payment channel.'
+        : !readyChannel && !pendingChannel
+          ? 'Step 3 of 4: open your payment channel. Your CKB stays yours — the channel is what makes buyer payments instant.'
+          : !readyChannel && pendingChannel
+            ? 'Almost there: your channel is confirming on-chain. This usually takes a few minutes — you can create links as soon as it shows ChannelReady.'
+            : links.length === 0
+              ? 'Step 4 of 4: create your first payment link below, then share it anywhere — chat, social bio, or QR.'
+              : null
+
   return (
     <div>
+      <section className="card" data-testid="get-started">
+        <h2>Start selling in four steps</h2>
+        <ol className="steps">
+          <li className={phase === 'running' ? 'done' : ''}>Start your shop node (runs in this tab)</li>
+          <li className={readyChannel || (ckbBalance !== null && ckbBalance >= 100) ? 'done' : ''}>
+            Get free testnet CKB from the faucet
+          </li>
+          <li className={readyChannel ? 'done' : ''}>Open your payment channel (a few minutes, once)</li>
+          <li className={links.length > 0 ? 'done' : ''}>Create a payment link and share it</li>
+        </ol>
+        {nextStep && <p className="next-step">{nextStep}</p>}
+        {readyChannel && links.length > 0 && (
+          <p className="hint">
+            Your shop is live. Sales appear below automatically; settle the 1% fee on each paid
+            link so your sales history stays complete.
+          </p>
+        )}
+      </section>
+
       <section className="card">
         <h2>Your shop</h2>
         <label>
@@ -354,13 +396,45 @@ export default function SellerDashboard() {
         {error && <p className="error">Error: {error}</p>}
         {nodeRef.current && (
           <p>
-            CKB testnet address: <code>{nodeRef.current.ckbAddress}</code>
+            CKB testnet address: <code>{nodeRef.current.ckbAddress}</code>{' '}
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                void navigator.clipboard.writeText(nodeRef.current?.ckbAddress ?? '')
+                setAddressCopied(true)
+                setTimeout(() => setAddressCopied(false), 2000)
+              }}
+            >
+              {addressCopied ? 'Copied ✓' : 'Copy address'}
+            </button>
             <br />
-            Balance: {ckbBalance === null ? '…' : `${ckbBalance.toLocaleString()} CKB`} — free
-            testnet CKB from{' '}
-            <a href="https://faucet.nervos.org" target="_blank" rel="noreferrer">
-              faucet.nervos.org
-            </a>
+            Balance: {ckbBalance === null ? '…' : `${ckbBalance.toLocaleString()} CKB`}
+            {needsFaucet && (
+              <>
+                {' '}— you need testnet CKB before opening a channel. Copy your address above,
+                paste it into the{' '}
+                <a href="https://faucet.nervos.org" target="_blank" rel="noreferrer">
+                  free Pudge faucet
+                </a>{' '}
+                (testnet CKB has no real-world value), wait for it to arrive, then press Refresh.
+              </>
+            )}
+            {!needsFaucet && (
+              <>
+                {' '}— free testnet CKB from{' '}
+                <a href="https://faucet.nervos.org" target="_blank" rel="noreferrer">
+                  faucet.nervos.org
+                </a>
+              </>
+            )}
+          </p>
+        )}
+        {phase === 'running' && (
+          <p>
+            <button type="button" className="secondary" onClick={() => void refresh()}>
+              Refresh balance & channels
+            </button>
           </p>
         )}
         {phase === 'running' && !readyChannel && (
@@ -379,8 +453,17 @@ export default function SellerDashboard() {
         )}
         {phase === 'running' && channels.length > 0 && !readyChannel && (
           <p className="hint">
-            Your channel is setting up on-chain — this usually takes a few minutes. You can
-            create links once it shows ChannelReady.
+            Your channel is setting up on-chain — this usually takes a few minutes while the
+            funding transaction confirms. Keep this tab open; you can create links once it
+            shows ChannelReady. No CKB is spent on setup beyond the funding you chose, and
+            that funding stays in your channel balance.
+          </p>
+        )}
+        {readyChannel && channelLocalCkb !== null && channelLocalCkb < 50 && (
+          <p className="hint">
+            Your channel balance is {channelLocalCkb.toLocaleString()} CKB. Buyers can still
+            pay you — the hub provides the inbound side — but keep some balance for the 1%
+            fee after each sale. Sales top this balance back up.
           </p>
         )}
         {channels.map((c) => {
@@ -470,17 +553,9 @@ export default function SellerDashboard() {
                 <span className="hint"> — buyers cannot pay this link until you resume it.</span>
               )}
               <br />
-              <input readOnly value={url} size={72} onFocus={(e) => e.target.select()} />{' '}
-              <button
-                className="secondary"
-                onClick={() => {
-                  void navigator.clipboard.writeText(url)
-                  setCopiedId(link.id)
-                  setTimeout(() => setCopiedId(''), 2000)
-                }}
-              >
-                {copiedId === link.id ? 'Copied ✓' : 'Copy'}
-              </button>{' '}
+              <input readOnly value={url} size={72} onFocus={(e) => e.target.select()} />
+              <br />
+              <QrShare url={url} text={`${link.item} — ${link.priceCkb} CKB`} />{' '}
               {link.status === 'active' && (
                 <button
                   className="secondary"

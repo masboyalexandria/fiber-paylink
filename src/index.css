@@ -217,6 +217,79 @@ button.secondary:hover:not(:disabled) {
   margin-top: 0.4rem;
 }
 
+/* Onboarding checklist + buyer steps: the next action is always named. */
+.steps {
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.4rem;
+}
+
+.steps li {
+  margin: 0.25rem 0;
+}
+
+.steps li.done {
+  color: var(--ok);
+  text-decoration: line-through;
+}
+
+.next-step {
+  border: 1px solid var(--accent);
+  background: #f4f0ff;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.buyer-steps {
+  font-size: 0.95rem;
+}
+
+/* QR + share: merchants sell from chat apps, buyers pay from phones. */
+.qr-share {
+  display: inline-block;
+  margin: 0.3rem 0;
+}
+
+.share-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.share-link {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: #fff;
+}
+
+.share-link:hover {
+  background: #f4f0ff;
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+}
+
+.qr-box img {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  max-width: 100%;
+  height: auto;
+}
+
 .link-row input[readonly] {
   max-width: 100%;
   box-sizing: border-box;

@@ -14,6 +14,7 @@ import {
   type Channel,
 } from '../lib/fiber'
 import { parsePaymentLink } from '../lib/links'
+import QrShare from './QrShare'
 import type { GetPaymentCommandResult } from '@nervosnetwork/fiber-js'
 
 type Phase = 'idle' | 'starting' | 'ready' | 'paying' | 'paid' | 'failed' | 'error'
@@ -222,19 +223,44 @@ export default function PayPage() {
   }
 
   const readyChannel = channels.find((c) => c.state.state_name === 'ChannelReady')
+  const pageUrl = window.location.href
 
   return (
     <div>
-      <section className="card product">
-        <p className="merchant">{link.merchant}</p>
+      <section className="card product" data-testid="product-card">
+        <p className="merchant">Sold by {link.merchant}</p>
         <h2>{link.item}</h2>
         <p className="price">{link.amountCkb} CKB</p>
-        <p>Pay instantly over Fiber Network. No card, no account, no app to install — this page is your wallet.</p>
+        <p>
+          Pay instantly over Fiber Network (CKB testnet). No card, no account, no app to
+          install — this page is your wallet, and payment settles in seconds.
+        </p>
+        <ol className="steps buyer-steps">
+          <li>Tap “Pay with Fiber” — your payment node starts in this tab.</li>
+          <li>
+            First time only: open a payment channel (a few minutes while it confirms
+            on-chain; your CKB stays yours).
+          </li>
+          <li>Pay, then keep the receipt’s payment hash as your proof of payment.</li>
+        </ol>
+        <p className="hint">
+          If a payment fails, nothing is charged. Paying the same link twice is blocked
+          automatically. After paying, the seller delivers your purchase — send them the
+          payment hash if they ask for proof.
+        </p>
+        <p className="hint">Paying on another device? Open or share this link:</p>
+        <QrShare url={pageUrl} text={`${link.item} — ${link.amountCkb} CKB`} />
         {phase === 'idle' && <button onClick={() => void start()}>Pay with Fiber</button>}
         {phase === 'starting' && <p>Preparing your payment node…</p>}
         {phase === 'ready' && !readyChannel && (
           <>
-            <p>One-time setup: open a payment channel (your CKB stays yours; the channel just makes payments instant).</p>
+            <p>
+              One-time setup: open a payment channel (your CKB stays yours; the channel just
+              makes payments instant). Setup confirms on-chain and usually takes a few
+              minutes — keep this tab open and the Pay button appears when your channel is
+              ready. You need testnet CKB first: your address and the free faucet link are in
+              “Your payment node” below.
+            </p>
             <label>
               Channel funding (CKB){' '}
               <input value={funding} onChange={(e) => setFunding(e.target.value)} size={6} />
@@ -266,10 +292,21 @@ export default function PayPage() {
                 onClick={() => void navigator.clipboard.writeText(payment.payment_hash)}
               >
                 Copy
+              </button>{' '}
+              <button
+                className="secondary"
+                onClick={() =>
+                  void navigator.clipboard.writeText(
+                    `Fiber PayLink receipt\n${link.item} — ${link.amountCkb} CKB to ${link.merchant}\nPayment hash: ${payment.payment_hash}\nSettled over Fiber on CKB testnet.`,
+                  )
+                }
+              >
+                Copy receipt
               </button>
               <br />
               Routing fee: {hexToCkb(payment.fee)} CKB · settled over Fiber on CKB testnet.
-              Keep the payment hash as your receipt — the seller can verify it on their node.
+              Keep the payment hash as your receipt — the seller can verify it on their node,
+              and it is the proof to send them for delivery.
             </p>
           </div>
         )}

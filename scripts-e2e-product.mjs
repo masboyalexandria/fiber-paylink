@@ -22,6 +22,8 @@ const PEER =
 const HUB = "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc";
 const OVERRIDES = `rpc=${encodeURIComponent(RPC)}&peer=${encodeURIComponent(PEER)}&hub=${HUB}`;
 const EVIDENCE_OUT = process.env.EVIDENCE_OUT ?? "evidence/2026-12-09-product-e2e.json";
+const SHOT_PREFIX = process.env.SHOT_PREFIX ?? "2026-12-10";
+const RUN_LABEL = process.env.RUN_LABEL ?? "product-e2e 10 Dec 2026 regression (LSP hub)";
 const PRICE_CKB = 6;
 
 const identities = JSON.parse(
@@ -29,7 +31,7 @@ const identities = JSON.parse(
 ).identities;
 
 const evidence = {
-  run: "product-e2e 9 Dec 2026 (LSP hub)",
+  run: RUN_LABEL,
   startedAt: new Date().toISOString(),
   hub: "PayLink LSP — local fnn v0.10.1 (pubkey 026e838f…bffc, auto-accept funding 2000 CKB)",
   steps: [],
@@ -204,6 +206,23 @@ try {
   const link = await awaitJob(seller.page, 120000, "create link");
   record("payment link created", { link });
 
+  // Product UI (10 Dec polish): new-merchant guidance, QR + chat share.
+  const dashUi = await seller.page.evaluate(async () => {
+    const getStarted = document.querySelector('[data-testid="get-started"]')?.textContent ?? "";
+    const wa = [...document.querySelectorAll("a")].find((a) => a.href.includes("wa.me"))?.href ?? "";
+    const tg = [...document.querySelectorAll("a")].find((a) => a.href.includes("t.me/share"))?.href ?? "";
+    const showQr = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Show QR");
+    showQr?.click();
+    await new Promise((r) => setTimeout(r, 800));
+    const qrImg = document.querySelector('[data-testid="qr-share"] img');
+    return { getStarted: getStarted.slice(0, 400), wa, tg, qrSrc: qrImg?.getAttribute("src")?.slice(0, 30) ?? "", qrAlt: qrImg?.getAttribute("alt") ?? "" };
+  });
+  record("dashboard guidance + QR/share UI", dashUi);
+  assert("dashboard names the merchant next steps", /Start selling in four steps/.test(dashUi.getStarted) && /faucet/i.test(dashUi.getStarted), dashUi.getStarted.slice(0, 160));
+  assert("WhatsApp + Telegram share links carry the payment link", dashUi.wa.includes("wa.me") && dashUi.tg.includes("t.me/share"), `wa=${dashUi.wa.slice(0, 80)} tg=${dashUi.tg.slice(0, 80)}`);
+  assert("QR code renders locally for the payment link", dashUi.qrSrc.startsWith("data:image"), `qr src=${dashUi.qrSrc} alt=${dashUi.qrAlt}`);
+  await shot(seller.page, `${SHOT_PREFIX}-merchant-qr-share`);
+
   await fire(seller.page, `window.__paylink.actions.pauseLink("${link.id}")`);
   await awaitJob(seller.page, 120000, "pause link");
   const pausedStatus = await seller.page.evaluate(
@@ -212,7 +231,7 @@ try {
   );
   record("link paused", { invoiceStatusOnNode: pausedStatus });
   assert("pause cancels the invoice on the merchant node", pausedStatus === "Cancelled", `getInvoice -> ${pausedStatus}`);
-  await shot(seller.page, "2026-12-09-merchant-paused-link");
+  await shot(seller.page, `${SHOT_PREFIX}-merchant-paused-link`);
 
   await openPayPage(buyer.page, await payUrlFor(seller.page, link), "buyer pay page (paused link)");
   await fire(buyer.page, `window.__paylinkPay.actions.pay()`);
@@ -231,7 +250,7 @@ try {
     Math.abs(buyerBalanceAfterPaused - buyerBalanceBefore) < 0.0001,
     `buyer channel ${buyerBalanceBefore} -> ${buyerBalanceAfterPaused} CKB`,
   );
-  await shot(buyer.page, "2026-12-09-buyer-paused-link-error");
+  await shot(buyer.page, `${SHOT_PREFIX}-buyer-paused-link-error`);
 
   // ---- 2. Resume + pay: sale and 1% fee settle ---------------------------
   await fire(seller.page, `window.__paylink.actions.resumeLink("${link.id}")`);
@@ -246,13 +265,21 @@ try {
   // Phone viewport for the buyer from here on (390px, the mobile check).
   await buyer.page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await openPayPage(buyer.page, await payUrlFor(seller.page, resumed), "buyer pay page (resumed link)");
-  await shot(buyer.page, "2026-12-09-buyer-product-mobile");
+  const buyerUi = await buyer.page.evaluate(() => {
+    const card = document.querySelector('[data-testid="product-card"]')?.textContent ?? "";
+    const wa = [...document.querySelectorAll("a")].find((a) => a.href.includes("wa.me"))?.href ?? "";
+    return { card: card.slice(0, 600), wa };
+  });
+  record("buyer product page leads with product + price + merchant", buyerUi);
+  assert("buyer page leads with merchant, product and price", /Sold by/.test(buyerUi.card) && buyerUi.card.includes("Kelas Foto Produk HP") && buyerUi.card.includes("6 CKB"), buyerUi.card.slice(0, 200));
+  assert("buyer page explains steps and no-charge failures", /payment hash/.test(buyerUi.card) && /nothing is charged/i.test(buyerUi.card), buyerUi.card.slice(0, 200));
+  await shot(buyer.page, `${SHOT_PREFIX}-buyer-product-mobile`);
 
   await fire(buyer.page, `window.__paylinkPay.actions.pay()`);
   const payment = await awaitJob(buyer.page, 10 * 60000, "buyer payment (resumed link)");
   record("buyer payment settled", { payment });
   assert("resumed-link payment succeeds", payment.status === "Success", `status=${payment.status}`);
-  await shot(buyer.page, "2026-12-09-buyer-receipt-mobile");
+  await shot(buyer.page, `${SHOT_PREFIX}-buyer-receipt-mobile`);
 
   const sale = await waitFor(
     seller.page,
@@ -265,7 +292,7 @@ try {
     link.id,
   );
   record("merchant recorded sale", sale);
-  await shot(seller.page, "2026-12-09-merchant-sale-fee-pending");
+  await shot(seller.page, `${SHOT_PREFIX}-merchant-sale-fee-pending`);
 
   platform = await newSeededPage("platform");
   await platform.page.goto(`${BASE}/?autostart=1&identity=platform&${OVERRIDES}`, {
@@ -305,7 +332,7 @@ try {
     link.id,
   );
   assert("merchant link records fee paid", merchantAfterFee.feeStatus === "paid", `feeStatus=${merchantAfterFee.feeStatus}, fee hash ${merchantAfterFee.feePaymentHash}`);
-  await shot(seller.page, "2026-12-09-merchant-fee-paid");
+  await shot(seller.page, `${SHOT_PREFIX}-merchant-fee-paid`);
 
   // ---- 3. Price above channel balance: plain-words pre-flight failure ----
   await fire(seller.page, `window.__paylink.actions.createLink("Paket Konsultasi Premium", 5000)`);
@@ -331,7 +358,7 @@ try {
     Math.abs(localCkb(readyChannelOf(buyerAfterPricey)) - localCkb(readyChannelOf({ channels: buyerBeforePricey }))) < 0.0001,
     "buyer channel balance unchanged",
   );
-  await shot(buyer.page, "2026-12-09-buyer-insufficient-balance");
+  await shot(buyer.page, `${SHOT_PREFIX}-buyer-insufficient-balance`);
 
   // Clean up: pause the pricey link so the demo shop stays tidy.
   await fire(seller.page, `window.__paylink.actions.pauseLink("${pricey.id}")`);
@@ -339,7 +366,7 @@ try {
 
   evidence.finishedAt = new Date().toISOString();
   evidence.verdict =
-    "PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders";
+    "PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders, QR/share + new-merchant guidance verified in UI";
 } catch (e) {
   evidence.finishedAt = new Date().toISOString();
   evidence.verdict = `FAILED: ${e.message}`;
@@ -356,7 +383,7 @@ try {
       }))
       .catch(() => null);
     record(`diagnosis ${name}`, { state });
-    await shot(page, `2026-12-09-failure-${name}`).catch(() => {});
+    await shot(page, `${SHOT_PREFIX}-failure-${name}`).catch(() => {});
   }
 } finally {
   mkdirSync("evidence", { recursive: true });

@@ -440,3 +440,126 @@ preparation + Matthew packet start (`docs/PAYMENT-FLOW.md`, scenario
 list, evidence manifest); 13–14 Dec deploy + public LSP + hosted
 rehearsal + video re-record; submit 17 Dec. Hard stop
 **19 Dec 07:59 WITA**.
+
+---
+
+## Product day 2 + deploy preparation — 10 Dec 2026 (cron `fiber-build-10des`)
+
+### 1. Regression first (before any change)
+
+Infrastructure restarted from cold (relay, LSP, preview): LSP pubkey
+`026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc`
+matched, all three channels `ChannelReady` with balances consistent
+with the 9 Dec close (merchant 1476.22923, buyer 1322.923, platform
+400.77 CKB). The product harness now takes `SHOT_PREFIX`/`RUN_LABEL`
+env vars so a rerun can never overwrite an earlier day's evidence.
+Regression run (`evidence/2026-12-10-regression.json`): all 8
+assertions PASS — pause cancels, paused payment fails with no funds
+moved, resume settles (sale payment hash
+`0x1ddb096390bb7cd3c6c1c9e46b060c50402956ee6e64522b736f220a054f7ae0`,
+preimage `0xe649047c1c0ec24b8fab4c93f2cc681e8128a391d374986c80a20ad84d071999`),
+1% fee settles (fee payment hash
+`0xfe3ec9d04d0c2c4be3eea791d61a1e3bee53140dba809448e13aa2ffd91c07bd`),
+over-balance refused in plain words. Independently verified against
+LSP `list_channels`: buyer 1322.923 → 1316.917 (−6 −0.006 routing),
+merchant 1476.22923 → 1482.16917 (+6 −0.06 fee −0.00006 routing),
+platform 400.77 → 400.83 (+0.06). Exact.
+
+### 2. Product polish shipped (QR/share + guidance)
+
+Against the judging criteria (functional completeness, user flow,
+Fiber/CKB relevance, user friendliness):
+
+- **QR + chat share** (`src/components/QrShare.tsx`, `qrcode`
+  package, generated locally — no QR service sees the link). Every
+  dashboard link row now offers Copy link, WhatsApp (`wa.me`),
+  Telegram (`t.me/share`), native share where the browser supports
+  it, and a Show QR toggle. The buyer page carries the same row so a
+  buyer can move the link to their phone. Bundle cost ≈29 KB against
+  the 17.4 MB WASM bundle — negligible.
+- **New-merchant guidance.** The dashboard opens with a four-step
+  checklist (start node → free faucet CKB → open channel → create
+  first link) whose states derive from live node/channel state, plus
+  a single named next step for every state: balance below the channel
+  minimum routes to the faucet with a copyable address and a Refresh
+  action; a pending channel explains the on-chain wait ("a few
+  minutes, keep this tab open, funding stays yours"); a low channel
+  balance explains that buyers can still pay (hub inbound liquidity)
+  while fees need balance.
+- **Buyer page leads harder.** "Sold by {merchant}" → product →
+  price, then three numbered steps (pay → one-time channel setup with
+  the wait explained → keep the payment-hash receipt), an explicit
+  "if a payment fails, nothing is charged / double-paying is blocked"
+  promise, and a Copy receipt action next to Copy hash.
+- **Hosted-demo hub configuration.** `src/lib/fiber.ts` now accepts
+  build-time `VITE_PAYLINK_LSP_WSS` + `VITE_PAYLINK_HUB_PUBKEY` env
+  vars: the hosted build dials the PayLink LSP by default while local
+  builds keep the public peers, and `?peer=&hub=` overrides still win
+  for harnesses. Private-address gossip handling now also applies
+  when the LSP is reached through a WSS tunnel.
+
+### 3. PRODUCT PROVEN again — 13/13 assertions
+
+Harness extended with DOM assertions for the new UI (guidance text,
+`wa.me`/`t.me` hrefs carrying the link, QR `data:image` render,
+buyer product lead + steps text). Run:
+`evidence/2026-12-10-product-e2e.json` + 8 screenshots. All 13
+assertions PASS. Sale: paused hash
+`0xae660294185975c1c44b485c85d11ed9b6847d62038b7db96fabb2008507ebf9`
+→ resumed/settled hash
+`0x83de2bc23b5c35d45f05969f155ec4ab190dce5f098e5d1eeb21cb493b26e260`,
+preimage `0x8ab06bcb8d4d6d822b26f051b84b12063469d2d0e268657ab13dab2a27139de9`,
+status Success, routing fee 0.006 CKB. Fee 0.06 CKB settled: fee
+payment hash
+`0xe064a47391f903573d8510df0f486e54b105f50b5f9a7173918aea87c5ed866b`.
+Independent verification (LSP `list_channels`): buyer 1316.917 →
+1310.911 (−6.006), merchant 1482.16917 → 1488.10911 (+5.93994),
+platform 400.83 → 400.89 (+0.06). Exact. Screenshots
+`2026-12-10-merchant-qr-share.png` and
+`2026-12-10-buyer-product-mobile.png` read visually: checklist,
+QR, share buttons, product-first mobile layout all render as
+intended. One honest interruption: a VM runtime restart killed the
+relay/LSP/preview mid-run; infrastructure was restarted, channel
+state re-verified `ChannelReady`, and the run repeated cleanly —
+no funds moved in the aborted attempt (it failed at page load).
+
+### 4. Matthew review packet — started (frozen set due 14 Dec)
+
+- `docs/PAYMENT-FLOW.md` — sale + fee flows step by step, key custody
+  per actor, trust boundaries (WSS transport vs cryptographic peer
+  identity, RPC limits, link parameters untrusted, LSP trusted for
+  availability only, fee voluntary), what "settled" means, and
+  authorized testing boundaries.
+- `docs/REVIEW-SCENARIOS.md` — 6 success + 6 failure scenarios with
+  expected results stated in advance, each tied to its observed
+  evidence, plus 5 invariants a reviewer can check independently
+  (including tampering `&amount=` to prove the invoice amount wins).
+- `docs/EVIDENCE-MANIFEST.md` + `docs/evidence-manifest.json` —
+  generated by `scripts-evidence-manifest.mjs` directly from the
+  evidence files: 3 settled sales linked link → paused hash →
+  settled hash → preimage → fee hash, and 4 channel funding txs with
+  Pudge links (3 PayLink LSP channels + the 8 Dec thrall liquidity
+  probe, labelled as such). Still to add at freeze (13–14 Dec):
+  exact commit, lockfile state, node version, sanitized fnn config,
+  SHA-256 manifest.
+
+### 5. Deploy preparation
+
+Vercel connector verified **connected** (team Mas Boy, hobby plan).
+Plan executed in this run: link the public GitHub repo
+(masboyalexandria/fiber-paylink) so pushes deploy automatically,
+verify COOP/COEP headers + `crossOriginIsolated` on the public URL
+with a clean browser, then expose the LSP over public WSS so judges'
+browsers can reach it — the hosted demo cannot settle payments
+through the public thrall hub (zero inbound liquidity, proven 8 Dec).
+LSP exposure options assessed: (a) WSS tunnel from this VM to the
+local fnn WS port (transport-only trust, libp2p identity is
+cryptographic; quick tunnels need no account but give an ephemeral
+hostname, so the hosted build's LSP env vars must be refreshed if
+the tunnel restarts); (b) fnn on a public server (stable hostname,
+needs a server Mas does not currently have). Route (a) is the
+working plan for 13–14 Dec, with the tunnel kept alive through the
+judging window and a named tunnel (Mas's Cloudflare account, one
+login step) as the stability upgrade if quick-tunnel churn bites.
+Deploy + tunnel verification results are appended below once read
+back from the live URL.

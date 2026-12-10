@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-12-10T01:07:06.397Z",
+  "network": "CKB testnet (Pudge)",
+  "lsp": {
+    "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+    "peerId": "QmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC",
+    "fnnVersion": "0.10.1",
+    "autoAcceptFundingCkb": 2000
+  },
+  "coreChannels": {
+    "run": "core-e2e 8 Dec 2026 (LSP hub)",
+    "verdict": "CORE PROVEN: channel + invoice + payment + fee settled on CKB testnet",
+    "channels": [
+      {
+        "channelId": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+        "fundingTx": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e33",
+        "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e33",
+        "state": "ChannelReady",
+        "hubPubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "hub": "PayLink LSP"
+      },
+      {
+        "channelId": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+        "fundingTx": "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3",
+        "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3",
+        "state": "ChannelReady",
+        "hubPubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "hub": "PayLink LSP"
+      },
+      {
+        "channelId": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+        "fundingTx": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b6",
+        "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b6",
+        "state": "ChannelReady",
+        "hubPubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+        "hub": "public thrall hub (8 Dec liquidity probe, not the product path)"
+      },
+      {
+        "channelId": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+        "fundingTx": "0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f",
+        "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f",
+        "state": "ChannelReady",
+        "hubPubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "hub": "PayLink LSP"
+      }
+    ]
+  },
+  "settledSales": [
+    {
+      "evidenceFile": "evidence/2026-12-09-product-e2e.json",
+      "run": "product-e2e 9 Dec 2026 (LSP hub)",
+      "verdict": "PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders",
+      "link": {
+        "id": "1b17466c",
+        "item": "Kelas Foto Produk HP",
+        "priceCkb": 6,
+        "pausedInvoicePaymentHash": "0x1b17466c428e3a770a39b92921c33116c8e93d16aec7af6c61b1294a05b274a1",
+        "settledInvoicePaymentHash": "0x3bad875f6d333c3a8d71a5190f4a132faac18b9272851f7f79325e95a26489c5",
+        "settledInvoice": "fibt6000000001pcqluqsptekgfw0pnm6vk2ujxdpx6e0j48f47vqn7wka76x2hlx86000w3pry6g58ls7qa7jvps6u7xx0vv5rel5ct5fpvutk52d8r5ujcfk92g9y0vfqeu0t3ckhrvclc67fxqhh3w29rlmhvw3pfxa0qwv5u32xgtj28fyk4sk7qqmkq3dltt7ux5ft6f068mn295nywhjh0qhtu4ery6q3tx0evh87jm2523a8jmtf997lajgqz7pjk27hdk8myvcvwdyz5kfan96msgcqqeeyaqfyupcfcsvhd5j45fta2fvvawpq0w5ehy98m72xfhxn4r3stregzyvczlzg7kt3qfspv6tqzs"
+      },
+      "sale": {
+        "paymentHash": "0x3bad875f6d333c3a8d71a5190f4a132faac18b9272851f7f79325e95a26489c5",
+        "preimage": "0x7159fabc06afa0d4d235d9507f53d61abce446edca49603334192a7242618316",
+        "status": "Success",
+        "routingFeeShannon": "0x927c0"
+      },
+      "fee": {
+        "paymentHash": "0x56a64aa687014a450789b98d3a46a6e7fc24a9afaf5997829009861a08299428",
+        "priceCkb": 0.06,
+        "status": "paid",
+        "merchantRecord": "feeStatus=paid, fee hash 0x56a64aa687014a450789b98d3a46a6e7fc24a9afaf5997829009861a08299428"
+      },
+      "assertions": [
+        {
+          "name": "pause cancels the invoice on the merchant node",
+          "ok": true
+        },
+        {
+          "name": "paused-link payment does not succeed",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the paused-link attempt",
+          "ok": true
+        },
+        {
+          "name": "resume issues a new invoice",
+          "ok": true
+        },
+        {
+          "name": "resumed-link payment succeeds",
+          "ok": true
+        },
+        {
+          "name": "merchant link records fee paid",
+          "ok": true
+        },
+        {
+          "name": "insufficient-balance message names both amounts",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the over-balance attempt",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "evidenceFile": "evidence/2026-12-10-product-e2e.json",
+      "run": "product-e2e 10 Dec 2026 after QR/share + guidance polish (LSP hub)",
+      "verdict": "PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders, QR/share + new-merchant guidance verified in UI",
+      "link": {
+        "id": "ae660294",
+        "item": "Kelas Foto Produk HP",
+        "priceCkb": 6,
+        "pausedInvoicePaymentHash": "0xae660294185975c1c44b485c85d11ed9b6847d62038b7db96fabb2008507ebf9",
+        "settledInvoicePaymentHash": "0x83de2bc23b5c35d45f05969f155ec4ab190dce5f098e5d1eeb21cb493b26e260",
+        "settledInvoice": "fibt6000000001pcqluqsptekgfw0pnm6vk4nj0znlhlyv80qtsvp9wwgh548v80g09p645h8ytjutdvmacr8er7q3tq4nvehd7fyqz6ngw8dexwv8k4aswzl3gsmwlv3qde7yq98w2d7hsckml08vttwtuupcn5hvwxgc82w6tcs8l3j0rqr3clg22973gt049runpjvgtdvtr03n8eesrgyghhd8vp0n8jhf0vfh3kyecdqw2a5m6yk7dqd5eguevqtc03m76h94hwyy425yenwmmpx7vmz78xl7a6x4gkntnm8pp4y7p4rvzznutm9y90d0hf6ef5kup2tews5dcmwf774an9gemru4vh3psp7nnuhq"
+      },
+      "sale": {
+        "paymentHash": "0x83de2bc23b5c35d45f05969f155ec4ab190dce5f098e5d1eeb21cb493b26e260",
+        "preimage": "0x8ab06bcb8d4d6d822b26f051b84b12063469d2d0e268657ab13dab2a27139de9",
+        "status": "Success",
+        "routingFeeShannon": "0x927c0"
+      },
+      "fee": {
+        "paymentHash": "0xe064a47391f903573d8510df0f486e54b105f50b5f9a7173918aea87c5ed866b",
+        "priceCkb": 0.06,
+        "status": "paid",
+        "merchantRecord": "feeStatus=paid, fee hash 0xe064a47391f903573d8510df0f486e54b105f50b5f9a7173918aea87c5ed866b"
+      },
+      "assertions": [
+        {
+          "name": "dashboard names the merchant next steps",
+          "ok": true
+        },
+        {
+          "name": "WhatsApp + Telegram share links carry the payment link",
+          "ok": true
+        },
+        {
+          "name": "QR code renders locally for the payment link",
+          "ok": true
+        },
+        {
+          "name": "pause cancels the invoice on the merchant node",
+          "ok": true
+        },
+        {
+          "name": "paused-link payment does not succeed",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the paused-link attempt",
+          "ok": true
+        },
+        {
+          "name": "resume issues a new invoice",
+          "ok": true
+        },
+        {
+          "name": "buyer page leads with merchant, product and price",
+          "ok": true
+        },
+        {
+          "name": "buyer page explains steps and no-charge failures",
+          "ok": true
+        },
+        {
+          "name": "resumed-link payment succeeds",
+          "ok": true
+        },
+        {
+          "name": "merchant link records fee paid",
+          "ok": true
+        },
+        {
+          "name": "insufficient-balance message names both amounts",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the over-balance attempt",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "evidenceFile": "evidence/2026-12-10-regression.json",
+      "run": "product-e2e 10 Dec 2026 regression before polish (LSP hub)",
+      "verdict": "PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders",
+      "link": {
+        "id": "e5a96f30",
+        "item": "Kelas Foto Produk HP",
+        "priceCkb": 6,
+        "pausedInvoicePaymentHash": "0xe5a96f30c4fe71870de2679308529ab81e616470ff9115da8cb9fdc3fa735859",
+        "settledInvoicePaymentHash": "0x1ddb096390bb7cd3c6c1c9e46b060c50402956ee6e64522b736f220a054f7ae0",
+        "settledInvoice": "fibt6000000001pcqluqsptekgfw0pnm6vkcqhjfr5jmsqm657d0qv3f3g70vwfju59ck3r0kwct3qdvah3n97mzkwntnwag3e967wlj4vxzkw9fk9le9sj67kkv0z09wzdkhy7lysskqv57mk3qnaxz3pmllkl9ncg2k6wvzw94znam98tck58dcmw4l79kcw6t5rmet5l9yw767ny4ww7mjj4m4n53fknh4lwqnnh6gedazyqrvr5xamn5psjycqqm5ytagwth390crmk5gvdqquwxgt886jfz4g7d90s0vjzhv709893pz7s6mwru5h86ectqfvp692m2dzntyg2gvjupd5f20c3h7s6m4sqk22ra9"
+      },
+      "sale": {
+        "paymentHash": "0x1ddb096390bb7cd3c6c1c9e46b060c50402956ee6e64522b736f220a054f7ae0",
+        "preimage": "0xe649047c1c0ec24b8fab4c93f2cc681e8128a391d374986c80a20ad84d071999",
+        "status": "Success",
+        "routingFeeShannon": "0x927c0"
+      },
+      "fee": {
+        "paymentHash": "0xfe3ec9d04d0c2c4be3eea791d61a1e3bee53140dba809448e13aa2ffd91c07bd",
+        "priceCkb": 0.06,
+        "status": "paid",
+        "merchantRecord": "feeStatus=paid, fee hash 0xfe3ec9d04d0c2c4be3eea791d61a1e3bee53140dba809448e13aa2ffd91c07bd"
+      },
+      "assertions": [
+        {
+          "name": "pause cancels the invoice on the merchant node",
+          "ok": true
+        },
+        {
+          "name": "paused-link payment does not succeed",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the paused-link attempt",
+          "ok": true
+        },
+        {
+          "name": "resume issues a new invoice",
+          "ok": true
+        },
+        {
+          "name": "resumed-link payment succeeds",
+          "ok": true
+        },
+        {
+          "name": "merchant link records fee paid",
+          "ok": true
+        },
+        {
+          "name": "insufficient-balance message names both amounts",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the over-balance attempt",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "verification": "Funding txs re-checked against CKB RPC by scripts-verify-evidence.mjs; sale/fee settlement cross-checked against LSP list_channels balance deltas (exact, shannon-level) after each run — see BUILD-LOG.md."
+}

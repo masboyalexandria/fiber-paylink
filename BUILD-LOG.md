@@ -563,3 +563,51 @@ judging window and a named tunnel (Mas's Cloudflare account, one
 login step) as the stability upgrade if quick-tunnel churn bites.
 Deploy + tunnel verification results are appended below once read
 back from the live URL.
+
+### 6. Deploy executed + LSP public WSS (same run, read back live)
+
+- **Vercel project** `fiber-paylink` (`prj_kDSeGMxbPOY58xYk6CZd6uzlWvpe`,
+  team Mas Boy) linked to github.com/masboyalexandria/fiber-paylink;
+  pushes to `main` deploy automatically. First production deployment
+  `dpl_4H4Qx1dyA5ZeRvmF7Xogp66vzu2s` (commit `2640554`) reached
+  **READY** with aliases `fiber-paylink.vercel.app`,
+  `fiber-paylink-mas-boy1.vercel.app`,
+  `fiber-paylink-git-main-mas-boy1.vercel.app`.
+- **Hosted URL: https://fiber-paylink.vercel.app** — verified live:
+  HTTP 200 with `Cross-Origin-Opener-Policy: same-origin` +
+  `Cross-Origin-Embedder-Policy: require-corp` (from `vercel.json`),
+  no auth wall. Clean-browser check (fresh profile, no overrides):
+  footer reads "Cross-origin isolated: true", the four-step checklist
+  renders, **Start shop node** reaches `running` in ~3 seconds with a
+  generated CKB testnet address, balance 0 routes to the Step-2
+  faucet guidance, zero console errors. No wallet connected, no
+  channel created in that check.
+- **LSP public exposure — tunnel route proven.** Direct Cloudflare
+  quick tunnels cannot run from this VM (cloudflared ignores the
+  egress proxy; its TLS dial fails), and the Tailscale connector is
+  client-only (accepts no inbound). Working route: SSH-over-443 to
+  Pinggy chained through the VM egress proxy
+  (`scripts-pinggy-relay.mjs` + `scripts-ssh-proxycommand.mjs`,
+  orchestrated by `scripts-infra-up.sh`). The tunnel forwards public
+  HTTPS/WSS to the LSP's WS port 8229; a WSS handshake through the
+  tunnel completed (`WSS OPEN`). Transport trust is not required:
+  libp2p peer identity is cryptographic, so the tunnel cannot
+  impersonate the LSP. Current tunnel host (ephemeral, 60-minute
+  anonymous sessions):
+  `lqrba-2a04-4e41-8-35a2--ba9b-35a2.run.pinggy-free.link`.
+- **Hosted build wired to the LSP.** Vercel env vars
+  `VITE_PAYLINK_LSP_WSS` =
+  `/dns4/lqrba-2a04-4e41-8-35a2--ba9b-35a2.run.pinggy-free.link/tcp/443/wss/p2p/QmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC`
+  and `VITE_PAYLINK_HUB_PUBKEY` =
+  `026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc`
+  set for production + preview. Because anonymous Pinggy sessions
+  expire hourly with a new hostname, the 13–14 Dec deploy plan adds a
+  tunnel watcher (restart tunnel → update env → redeploy) and,
+  as the stability upgrade, a named tunnel on Mas's own account
+  (one login step, prepared as a scheduled hand step — no access
+  invented). The judge-facing URL never changes:
+  fiber-paylink.vercel.app.
+- **Hosted rehearsal** (two seeded browsers against the public URL,
+  public RPC + tunnel WSS only, no local overrides): results appended
+  in the 11 Dec run log once the env-baked deployment is READY; the
+  rehearsal script is `scripts-e2e-hosted.mjs`.

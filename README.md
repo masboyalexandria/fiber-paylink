@@ -20,6 +20,10 @@ Built for the Fiber Network "Show Me the Use Case" Product Hackathon
 $20,000 paid in CKB equivalent; payout in CKB with no KYC (confirmed by
 the organizer, 7 Dec 2026).
 
+**▶ Try the hosted demo:** https://fiber-paylink.vercel.app — the
+merchant dashboard and buyer pages run entirely in your browser on
+CKB testnet (free faucet CKB; the dashboard walks you through it).
+
 **▶ Watch the 2-minute demo:**
 [fiber-paylink-demo.mp4](demo/fiber-paylink-demo.mp4) — a real
 CKB-testnet sale (8 CKB) recorded through the UI, then the 1% platform

@@ -793,3 +793,35 @@ Next: 12 Dec product final + submission draft matures; 13–14 Dec
 final deploy + two-browser hosted rehearsal + hosted video
 re-record; 14 Dec Matthew frozen package sent; submit 17 Dec.
 Hard stop **19 Dec 07:59 WITA**.
+
+### 7. Hosted rehearsal 11 Dec — GREEN on the new build
+
+After commit `e742ff4` deployed (verified: the live Vercel asset
+contains the stale-channel fix; COOP/COEP headers present), the
+hosted rehearsal ran against https://fiber-paylink.vercel.app
+(`evidence/2026-12-11-hosted-rehearsal.json`, 4/4 assertions PASS):
+merchant channel
+`0xde4863d8a586301373abccaee32be8816a521c49655f3a3b591630b7497d1544`
+(funding tx
+`0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd3609`,
+committed on Pudge:
+https://pudge.explorer.nervos.org/transaction/0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd3609),
+buyer channel
+`0xe750937b39ef4032754be88c6922e46139e278c0882c05123c94745dd8dbbe9e`
+(funding tx
+`0x4b640d211ca15a7a517eaaabc2fd63069189ab6eb4dac52b03f97a10f0b6f743`,
+committed:
+https://pudge.explorer.nervos.org/transaction/0x4b640d211ca15a7a517eaaabc2fd63069189ab6eb4dac52b03f97a10f0b6f743);
+sale payment hash
+`0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5`
+(preimage
+`0x79777f7d54cb3140f907f310000950ab663f28e046660bb715999d39268a297c`,
+Success); 1% fee payment hash
+`0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a`
+(paid). Funding txs re-verified `committed` via CKB RPC after the
+run. Note: the hosted profiles opened fresh channels again this run
+(their 10 Dec channels had been superseded by the local regression's
+channel migration for the same identities) — exactly the
+stale-channel path the new on-chain readiness check now handles.
+The hosted harness now takes `EVIDENCE_OUT`/`SHOT_PREFIX` env vars
+so a rerun can never overwrite an earlier day's evidence.

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T01:14:09.170Z",
+  "generatedAt": "2026-12-11T01:23:03.904Z",
   "network": "CKB testnet (Pudge)",
   "lsp": {
     "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
@@ -374,6 +374,77 @@
           "feeStatus": "paid",
           "feeCkb": 0.04,
           "feePaymentHash": "0xb56bfb25a1c6343a5eebd505377c2defe4527bb9ffcf5184cabc239addb0dccf"
+        }
+      },
+      "assertions": [
+        {
+          "name": "hosted page is cross-origin isolated",
+          "ok": true
+        },
+        {
+          "name": "merchant channel is to the PayLink LSP",
+          "ok": true
+        },
+        {
+          "name": "hosted sale succeeds over public WSS",
+          "ok": true
+        },
+        {
+          "name": "hosted merchant link records fee paid",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "evidenceFile": "evidence/2026-12-11-hosted-rehearsal.json",
+      "run": "hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)",
+      "base": "https://fiber-paylink.vercel.app",
+      "verdict": "HOSTED PROVEN: judge path settles on the public URL — sale + 1% fee over LSP public WSS, public CKB RPC, cross-origin isolated",
+      "channels": [
+        {
+          "role": "merchant",
+          "channelId": "0xde4863d8a586301373abccaee32be8816a521c49655f3a3b591630b7497d1544",
+          "fundingTx": "0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd3609",
+          "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd3609",
+          "hubPubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc"
+        },
+        {
+          "role": "buyer",
+          "channelId": "0xe750937b39ef4032754be88c6922e46139e278c0882c05123c94745dd8dbbe9e",
+          "fundingTx": "0x4b640d211ca15a7a517eaaabc2fd63069189ab6eb4dac52b03f97a10f0b6f743",
+          "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0x4b640d211ca15a7a517eaaabc2fd63069189ab6eb4dac52b03f97a10f0b6f743",
+          "hubPubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc"
+        }
+      ],
+      "link": {
+        "id": "e40f393b",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "settledInvoicePaymentHash": "0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5",
+        "settledInvoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vkhyad28xy6zp2tk47vpu3mzz0yxy0zrph7a3v9wsztzpqru8v68h5qjrxktp4yqat2p0y77khuq9nahsw8lehngsh5y00pc5h09kd0w7zn9r6mdpwm6wkmm5s5gv57vqw7en244k5h7xcc58xynk2h2jvq7vq4sx3xs43yta6h68863k57v7kvnas0yf7qnapv4gl87zh2rxvn263zf9rk986qw2nmuejq2vtqsvzsvqgxp3e7px2avzv7fav6frstaaqux92nedvamkzqdu0vxsaks4wg6snf0assjhgyhyfladpwe2ug2gam8697jtaanghz56dwlyj2jc93qqu6w079"
+      },
+      "sale": {
+        "paymentHash": "0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5",
+        "preimage": "0x79777f7d54cb3140f907f310000950ab663f28e046660bb715999d39268a297c",
+        "status": "Success",
+        "routingFeeShannon": "0x61a80"
+      },
+      "fee": {
+        "paymentHash": "0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a",
+        "priceCkb": 0.04,
+        "status": "active",
+        "merchantRecord": {
+          "id": "e40f393b",
+          "item": "Sesi Konsultasi Toko Online",
+          "priceCkb": 4,
+          "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vkhyad28xy6zp2tk47vpu3mzz0yxy0zrph7a3v9wsztzpqru8v68h5qjrxktp4yqat2p0y77khuq9nahsw8lehngsh5y00pc5h09kd0w7zn9r6mdpwm6wkmm5s5gv57vqw7en244k5h7xcc58xynk2h2jvq7vq4sx3xs43yta6h68863k57v7kvnas0yf7qnapv4gl87zh2rxvn263zf9rk986qw2nmuejq2vtqsvzsvqgxp3e7px2avzv7fav6frstaaqux92nedvamkzqdu0vxsaks4wg6snf0assjhgyhyfladpwe2ug2gam8697jtaanghz56dwlyj2jc93qqu6w079",
+          "paymentHash": "0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5",
+          "status": "paid",
+          "createdAt": "2026-12-11T01:20:52.631Z",
+          "paidAt": "2026-12-11T01:21:52.928Z",
+          "feeStatus": "paid",
+          "feeCkb": 0.04,
+          "feePaymentHash": "0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a"
         }
       },
       "assertions": [

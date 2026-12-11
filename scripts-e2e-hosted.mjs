@@ -14,7 +14,8 @@ import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 const CHROME = `${process.env.HOME}/.cache/puppeteer/chrome/linux-157.0.8103.50/chrome-linux64/chrome`;
 const BASE = process.env.PAYLINK_BASE ?? "https://fiber-paylink.vercel.app";
 const PRICE_CKB = 4;
-const EVIDENCE_OUT = "evidence/2026-12-10-hosted-rehearsal.json";
+const EVIDENCE_OUT = process.env.EVIDENCE_OUT ?? "evidence/2026-12-10-hosted-rehearsal.json";
+const SHOT_PREFIX = process.env.SHOT_PREFIX ?? "2026-12-10";
 
 const identities = JSON.parse(
   readFileSync(`${process.env.HOME}/workspace/frantic-and-agents/fiber-test-identities.json`, "utf8"),
@@ -198,13 +199,13 @@ try {
     600000,
     "hosted buyer pay page ready",
   );
-  await shot(buyer.page, "2026-12-10-hosted-buyer-product");
+  await shot(buyer.page, `${SHOT_PREFIX}-hosted-buyer-product`);
 
   await fire(buyer.page, `window.__paylinkPay.actions.pay()`);
   const payment = await awaitJob(buyer.page, 10 * 60000, "hosted buyer payment");
   record("hosted sale settled", { payment });
   assert("hosted sale succeeds over public WSS", payment.status === "Success", `status=${payment.status}`);
-  await shot(buyer.page, "2026-12-10-hosted-buyer-receipt");
+  await shot(buyer.page, `${SHOT_PREFIX}-hosted-buyer-receipt`);
 
   const sale = await waitFor(
     seller.page,
@@ -251,7 +252,7 @@ try {
     merchantAfterFee.feeStatus === "paid",
     `feeStatus=${merchantAfterFee.feeStatus}, fee hash ${merchantAfterFee.feePaymentHash}`,
   );
-  await shot(seller.page, "2026-12-10-hosted-merchant-fee-paid");
+  await shot(seller.page, `${SHOT_PREFIX}-hosted-merchant-fee-paid`);
 
   evidence.finishedAt = new Date().toISOString();
   evidence.verdict =
@@ -276,7 +277,7 @@ try {
       }))
       .catch(() => null);
     record(`diagnosis ${name}`, { state });
-    await shot(page, `2026-12-10-hosted-failure-${name}`).catch(() => {});
+    await shot(page, `${SHOT_PREFIX}-hosted-failure-${name}`).catch(() => {});
   }
 } finally {
   mkdirSync("evidence", { recursive: true });

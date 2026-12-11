@@ -1,0 +1,209 @@
+{
+  "run": "hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)",
+  "startedAt": "2026-12-11T01:17:14.647Z",
+  "base": "https://fiber-paylink.vercel.app",
+  "steps": [
+    {
+      "step": "hosted merchant node booted (public endpoints)",
+      "at": "2026-12-11T01:17:44.075Z",
+      "ok": true,
+      "pubkey": "03bcb0561b8b134051831ad96fd70e90103af99ac5374768172d78a822359aab01",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad"
+    },
+    {
+      "step": "hosted merchant channel ready via public LSP WSS",
+      "at": "2026-12-11T01:19:26.189Z",
+      "channel": {
+        "channel_id": "0xde4863d8a586301373abccaee32be8816a521c49655f3a3b591630b7497d1544",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd360900000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0xf1e0dfc7403e5296eb63c2e1d8fcebdae3b5b994560c02ee44724da5305c76fc",
+        "created_at": "0x1a262ad881f",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "hosted buyer channel ready",
+      "at": "2026-12-11T01:20:52.619Z",
+      "channel": {
+        "channel_id": "0xe750937b39ef4032754be88c6922e46139e278c0882c05123c94745dd8dbbe9e",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x4b640d211ca15a7a517eaaabc2fd63069189ab6eb4dac52b03f97a10f0b6f74300000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0xea7422a903a58603a8a8d367fb487ef6827baf3fa54c71b5d839e3eec1fbdb39",
+        "created_at": "0x1a262af4f9c",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      },
+      "buyerBefore": 1400
+    },
+    {
+      "step": "hosted payment link created",
+      "at": "2026-12-11T01:20:55.628Z",
+      "link": {
+        "id": "e40f393b",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vkhyad28xy6zp2tk47vpu3mzz0yxy0zrph7a3v9wsztzpqru8v68h5qjrxktp4yqat2p0y77khuq9nahsw8lehngsh5y00pc5h09kd0w7zn9r6mdpwm6wkmm5s5gv57vqw7en244k5h7xcc58xynk2h2jvq7vq4sx3xs43yta6h68863k57v7kvnas0yf7qnapv4gl87zh2rxvn263zf9rk986qw2nmuejq2vtqsvzsvqgxp3e7px2avzv7fav6frstaaqux92nedvamkzqdu0vxsaks4wg6snf0assjhgyhyfladpwe2ug2gam8697jtaanghz56dwlyj2jc93qqu6w079",
+        "paymentHash": "0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5",
+        "status": "active",
+        "createdAt": "2026-12-11T01:20:52.631Z"
+      }
+    },
+    {
+      "step": "hosted sale settled",
+      "at": "2026-12-11T01:21:54.632Z",
+      "payment": {
+        "payment_hash": "0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5",
+        "payment_preimage": "0x79777f7d54cb3140f907f310000950ab663f28e046660bb715999d39268a297c",
+        "status": "Success",
+        "created_at": "0x1a262b122b3",
+        "last_updated_at": "0x1a262b133b2",
+        "fee": "0x61a80"
+      }
+    },
+    {
+      "step": "hosted merchant recorded sale",
+      "at": "2026-12-11T01:21:54.791Z",
+      "ok": true,
+      "link": {
+        "id": "e40f393b",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vkhyad28xy6zp2tk47vpu3mzz0yxy0zrph7a3v9wsztzpqru8v68h5qjrxktp4yqat2p0y77khuq9nahsw8lehngsh5y00pc5h09kd0w7zn9r6mdpwm6wkmm5s5gv57vqw7en244k5h7xcc58xynk2h2jvq7vq4sx3xs43yta6h68863k57v7kvnas0yf7qnapv4gl87zh2rxvn263zf9rk986qw2nmuejq2vtqsvzsvqgxp3e7px2avzv7fav6frstaaqux92nedvamkzqdu0vxsaks4wg6snf0assjhgyhyfladpwe2ug2gam8697jtaanghz56dwlyj2jc93qqu6w079",
+        "paymentHash": "0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5",
+        "status": "paid",
+        "createdAt": "2026-12-11T01:20:52.631Z",
+        "paidAt": "2026-12-11T01:21:52.928Z",
+        "feeStatus": "pending"
+      },
+      "channels": [
+        {
+          "channel_id": "0xde4863d8a586301373abccaee32be8816a521c49655f3a3b591630b7497d1544",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd360900000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20b07dfc00",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x938580c00",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x5d39b948d0197885b9647d9eae7b4df4d6728d37e1670ba649e5138bb752eb86",
+          "created_at": "0x1a262ad881f",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0x57135c1be0069f968fba7f09e29d19c2a8c734650cb0e03ea3d830f3122a5a85",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x3e924503b3cb67309ad10613f677ba9c6447dc4d4e9a017039a8bf86ee29ab9700000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20b040e360",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x9389524a0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x3524408b185e49ad5d3cd7094b580127fa2393d546f938ba57952d9f3d5e0454",
+          "created_at": "0x1a25eabfc1d",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        }
+      ]
+    },
+    {
+      "step": "hosted fee invoice created",
+      "at": "2026-12-11T01:22:41.004Z",
+      "feeLink": {
+        "id": "44cd5963",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.04,
+        "invoice": "fibt40000001pcv7vx0fwe2gfw0pmm6vk2a276gndfp9jhm8cjykfe3xlczwyxxz7rrvqlc9nn4faxacqcymsmf39u6t8qgwc7w2ndyq53ck96lzmr5e07qhjgz7yslxx4x5ymqyvvtj9n0nsts7txj04vdv0kn5hgqkkn0ycke6n46kjyqy5leev445q78mmtm4fwsyunaydkw43k08vzma3lgdvxatvwqghgevkretcr7vg8n4yemxaq6t8ztfswyeauphq2e05u3guhpa7j4uj2z6h403632cs85xe5830xply4hud829hyvfsza4am5y5ur3szas7hag6085yeyacpkv0nkedjmp95f2p3clk0usqpf8xqc",
+        "paymentHash": "0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a",
+        "status": "active",
+        "createdAt": "2026-12-11T01:22:38.005Z"
+      }
+    },
+    {
+      "step": "hosted fee settled",
+      "at": "2026-12-11T01:22:47.016Z",
+      "merchantAfterFee": {
+        "id": "e40f393b",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vkhyad28xy6zp2tk47vpu3mzz0yxy0zrph7a3v9wsztzpqru8v68h5qjrxktp4yqat2p0y77khuq9nahsw8lehngsh5y00pc5h09kd0w7zn9r6mdpwm6wkmm5s5gv57vqw7en244k5h7xcc58xynk2h2jvq7vq4sx3xs43yta6h68863k57v7kvnas0yf7qnapv4gl87zh2rxvn263zf9rk986qw2nmuejq2vtqsvzsvqgxp3e7px2avzv7fav6frstaaqux92nedvamkzqdu0vxsaks4wg6snf0assjhgyhyfladpwe2ug2gam8697jtaanghz56dwlyj2jc93qqu6w079",
+        "paymentHash": "0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5",
+        "status": "paid",
+        "createdAt": "2026-12-11T01:20:52.631Z",
+        "paidAt": "2026-12-11T01:21:52.928Z",
+        "feeStatus": "paid",
+        "feeCkb": 0.04,
+        "feePaymentHash": "0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "hosted page is cross-origin isolated",
+      "ok": true,
+      "detail": "crossOriginIsolated=true"
+    },
+    {
+      "name": "merchant channel is to the PayLink LSP",
+      "ok": true,
+      "detail": "channel peer 026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc"
+    },
+    {
+      "name": "hosted sale succeeds over public WSS",
+      "ok": true,
+      "detail": "status=Success"
+    },
+    {
+      "name": "hosted merchant link records fee paid",
+      "ok": true,
+      "detail": "feeStatus=paid, fee hash 0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a"
+    }
+  ],
+  "screenshots": [
+    "evidence/2026-12-11-hosted-buyer-product.png",
+    "evidence/2026-12-11-hosted-buyer-receipt.png",
+    "evidence/2026-12-11-hosted-merchant-fee-paid.png"
+  ],
+  "finishedAt": "2026-12-11T01:22:47.289Z",
+  "verdict": "HOSTED PROVEN: judge path settles on the public URL — sale + 1% fee over LSP public WSS, public CKB RPC, cross-origin isolated"
+}

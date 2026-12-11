@@ -1,6 +1,6 @@
 # Fiber PayLink — evidence manifest
 
-Generated 2026-12-11T01:14:09.170Z by `scripts-evidence-manifest.mjs` from the
+Generated 2026-12-11T01:23:03.904Z by `scripts-evidence-manifest.mjs` from the
 machine-readable files in `evidence/`. Every identifier below is copied
 programmatically from those files. Funding transactions are checkable on
 the Pudge explorer; settlement is cross-checked against the LSP's
@@ -85,6 +85,21 @@ reconciliations).
 - Sale preimage: `0xfb217c12162fa20f6d893f789cf08cf0514f26660733a74ed95141867b3c433f`
 - Sale status: Success
 - Fee (1% = 0.04 CKB) payment hash: `0xb56bfb25a1c6343a5eebd505377c2defe4527bb9ffcf5184cabc239addb0dccf`
+- Assertions: 4/4 PASS
+
+### Sesi Konsultasi Toko Online — 4 CKB (evidence/2026-12-11-hosted-rehearsal.json)
+
+- Run: hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)
+- Base URL: https://fiber-paylink.vercel.app
+- Verdict: HOSTED PROVEN: judge path settles on the public URL — sale + 1% fee over LSP public WSS, public CKB RPC, cross-origin isolated
+- merchant channel `0xde4863d8a586301373abccaee32be8816a521c49655f3a3b591630b7497d1544` — funding tx [0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd3609](https://pudge.explorer.nervos.org/transaction/0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd3609)
+- buyer channel `0xe750937b39ef4032754be88c6922e46139e278c0882c05123c94745dd8dbbe9e` — funding tx [0x4b640d211ca15a7a517eaaabc2fd63069189ab6eb4dac52b03f97a10f0b6f743](https://pudge.explorer.nervos.org/transaction/0x4b640d211ca15a7a517eaaabc2fd63069189ab6eb4dac52b03f97a10f0b6f743)
+- Link id: `e40f393b`
+- Settled invoice payment hash: `0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5`
+- Sale payment hash: `0xe40f393b980a6de522d75c20f5c6faa47c83f6b73441bb2253be7679b66c99a5`
+- Sale preimage: `0x79777f7d54cb3140f907f310000950ab663f28e046660bb715999d39268a297c`
+- Sale status: Success
+- Fee (1% = 0.04 CKB) payment hash: `0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a`
 - Assertions: 4/4 PASS
 
 ## How to verify independently

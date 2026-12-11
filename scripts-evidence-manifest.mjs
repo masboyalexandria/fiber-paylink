@@ -53,6 +53,56 @@ function saleFromProductRun(file) {
   };
 }
 
+function saleFromHostedRun(file) {
+  const ev = JSON.parse(readFileSync(file, "utf8"));
+  const created = stepOf(ev, "hosted payment link created")?.link;
+  const payment = stepOf(ev, "hosted sale settled")?.payment;
+  const feeLink = stepOf(ev, "hosted fee invoice created")?.feeLink;
+  const merchantAfterFee = stepOf(ev, "hosted fee settled")?.merchantAfterFee;
+  const merchantChannel = stepOf(ev, "hosted merchant channel ready via public LSP WSS")?.channel;
+  const buyerChannel = stepOf(ev, "hosted buyer channel ready")?.channel;
+  if (!created || !payment) return null;
+  const chan = (c, role) =>
+    c
+      ? {
+          role,
+          channelId: c.channel_id,
+          fundingTx: c.channel_outpoint.slice(0, 66),
+          pudgeUrl: `${PUDGE}${c.channel_outpoint.slice(0, 66)}`,
+          hubPubkey: c.pubkey ?? null,
+        }
+      : null;
+  return {
+    evidenceFile: file,
+    run: ev.run,
+    base: ev.base,
+    verdict: ev.verdict,
+    channels: [chan(merchantChannel, "merchant"), chan(buyerChannel, "buyer")].filter(Boolean),
+    link: {
+      id: created.id,
+      item: created.item,
+      priceCkb: created.priceCkb,
+      settledInvoicePaymentHash: created.paymentHash,
+      settledInvoice: created.invoice,
+    },
+    sale: {
+      paymentHash: payment.payment_hash,
+      preimage: payment.payment_preimage,
+      status: payment.status,
+      routingFeeShannon: payment.fee,
+    },
+    fee: feeLink
+      ? {
+          paymentHash: feeLink.paymentHash,
+          priceCkb: feeLink.priceCkb,
+          status: feeLink.status,
+          merchantRecord: merchantAfterFee ?? null,
+        }
+      : null,
+    assertions: ev.assertions.map((a) => ({ name: a.name, ok: a.ok })),
+  };
+}
+
 function channelsFromCore(file) {
   const ev = JSON.parse(readFileSync(file, "utf8"));
   const out = [];
@@ -88,6 +138,10 @@ const core = channelsFromCore("evidence/2026-12-08-core-e2e.json");
 const sales = productFiles
   .map((f) => saleFromProductRun(`evidence/${f}`))
   .filter(Boolean);
+const hostedSales = files
+  .filter((f) => f.includes("hosted-rehearsal"))
+  .map((f) => saleFromHostedRun(`evidence/${f}`))
+  .filter(Boolean);
 
 const manifest = {
   generatedAt: new Date().toISOString(),
@@ -96,10 +150,11 @@ const manifest = {
     pubkey: "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
     peerId: "QmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC",
     fnnVersion: "0.10.1",
-    autoAcceptFundingCkb: 2000,
+    autoAcceptFundingCkb: 500,
   },
   coreChannels: core,
   settledSales: sales,
+  hostedSales,
   verification:
     "Funding txs re-checked against CKB RPC by scripts-verify-evidence.mjs; sale/fee settlement cross-checked against LSP list_channels balance deltas (exact, shannon-level) after each run — see BUILD-LOG.md.",
 };
@@ -139,6 +194,32 @@ for (const s of sales) {
     `- Sale status: ${s.sale.status}`,
     s.fee
       ? `- Fee (1% = ${s.fee.priceCkb} CKB) payment hash: \`${s.fee.paymentHash}\` (status ${s.fee.status})`
+      : "- Fee: not recorded in this run",
+    `- Assertions: ${s.assertions.filter((a) => a.ok).length}/${s.assertions.length} PASS`,
+    "",
+  );
+}
+lines.push(
+  "## Hosted judge-path sales (public URL → public LSP WSS → settlement)",
+  "",
+);
+for (const s of hostedSales) {
+  lines.push(
+    `### ${s.link.item} — ${s.link.priceCkb} CKB (${s.evidenceFile})`,
+    "",
+    `- Run: ${s.run}`,
+    `- Base URL: ${s.base}`,
+    `- Verdict: ${s.verdict}`,
+    ...s.channels.map(
+      (c) => `- ${c.role} channel \`${c.channelId}\` — funding tx [${c.fundingTx}](${c.pudgeUrl})`,
+    ),
+    `- Link id: \`${s.link.id}\``,
+    `- Settled invoice payment hash: \`${s.link.settledInvoicePaymentHash}\``,
+    `- Sale payment hash: \`${s.sale.paymentHash}\``,
+    `- Sale preimage: \`${s.sale.preimage}\``,
+    `- Sale status: ${s.sale.status}`,
+    s.fee
+      ? `- Fee (1% = ${s.fee.priceCkb} CKB) payment hash: \`${s.fee.paymentHash}\``
       : "- Fee: not recorded in this run",
     `- Assertions: ${s.assertions.filter((a) => a.ok).length}/${s.assertions.length} PASS`,
     "",

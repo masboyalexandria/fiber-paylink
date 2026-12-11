@@ -1,0 +1,17 @@
+[Unit]
+Description=Fiber PayLink LSP (fnn, RPC 8227 / WS 8229)
+After=fiber-rpc-relay.service
+Wants=fiber-rpc-relay.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/fiber-hackathon/fnn-lsp
+Environment=FIBER_AUTO_ACCEPT_CHANNEL_CKB_FUNDING_AMOUNT=50000000000
+ExecStart=/bin/bash -c 'export FIBER_SECRET_KEY_PASSWORD=$(cat /home/hatch/workspace/frantic-and-agents/fiber-lsp-password.txt); exec ./fnn -d /home/hatch/workspace/fiber-hackathon/fnn-lsp/data -c /home/hatch/workspace/fiber-hackathon/fnn-lsp/data/config.yml'
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/hatch/workspace/fiber-hackathon/fnn-lsp/fnn-run.log
+StandardError=append:/home/hatch/workspace/fiber-hackathon/fnn-lsp/fnn-run.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+[Unit]
+Description=Fiber PayLink relay agent (Cloudflare relay <-> fnn WS)
+After=fiber-fnn.service
+Wants=fiber-fnn.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/fiber-hackathon/fiber-paylink/relay
+Environment=NODE_EXTRA_CA_CERTS=/run/hatch/egress-tls/ca-bundle.pem
+Environment=RELAY_WSS=wss://fiber-paylink-relay.masboyalexandria.workers.dev/agent
+Environment=FNN_WS=ws://127.0.0.1:8229
+EnvironmentFile=-/etc/fiber-proxy.env
+ExecStart=/usr/bin/node agent.mjs
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/hatch/workspace/fiber-hackathon/fiber-paylink/relay/agent.log
+StandardError=append:/home/hatch/workspace/fiber-hackathon/fiber-paylink/relay/agent.log
+
+[Install]
+WantedBy=multi-user.target

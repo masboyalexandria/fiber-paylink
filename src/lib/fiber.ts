@@ -219,6 +219,40 @@ export function isChannelReady(channel: Channel): boolean {
   return channel.state.state_name === 'ChannelReady'
 }
 
+/**
+ * Is the channel's funding cell still live on CKB? A channel can be
+ * closed on-chain (e.g. by the hub) while this browser was offline;
+ * the local node may still report ChannelReady from its stored state,
+ * but no payment can route through a spent funding cell. Checking the
+ * chain is the only trustworthy readiness signal. RPC failure is
+ * treated as "unknown → assume live" so a flaky RPC never blocks a
+ * working channel.
+ */
+export async function isFundingCellLive(channel: Channel): Promise<boolean> {
+  const outpoint = channel.channel_outpoint
+  if (!outpoint || outpoint.length < 74) return true
+  const txHash = outpoint.slice(0, 66)
+  const indexBytes = outpoint.slice(66, 74)
+  let index = 0
+  for (let i = 0; i < 4; i++) index += parseInt(indexBytes.slice(i * 2, i * 2 + 2), 16) * 256 ** i
+  try {
+    const res = await fetch(endpointOverrides().rpcUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'get_live_cell',
+        params: [{ tx_hash: txHash, index: `0x${index.toString(16)}` }, false],
+      }),
+    })
+    const body = await res.json()
+    return body?.result?.status === 'live'
+  } catch {
+    return true
+  }
+}
+
 /** Open a public channel to the hub peer. Returns the temporary channel id. */
 export async function openChannelToHub(
   node: RunningNode,
@@ -247,9 +281,18 @@ export async function ensureHubChannel(
   const deadline = Date.now() + timeoutMs
   let opened = false
   let lastState = ''
+  // Channels whose funding cell is spent on-chain (closed while this
+  // browser was offline). The node may still call them ChannelReady;
+  // never reuse them — open a fresh channel instead.
+  const deadOutpoints = new Set<string>()
   while (Date.now() < deadline) {
     const channels = await listChannels(node)
-    const channel = findChannel(channels, hub)
+    const channel = channels.find(
+      (c) =>
+        c.pubkey === hub &&
+        !c.state.state_name.includes('Closed') &&
+        !deadOutpoints.has(c.channel_outpoint),
+    )
     if (channel) {
       const state = channel.state.state_name
       if (state !== lastState) {
@@ -261,7 +304,15 @@ export async function ensureHubChannel(
         )
         lastState = state
       }
-      if (isChannelReady(channel)) return channel
+      if (isChannelReady(channel)) {
+        if (await isFundingCellLive(channel)) return channel
+        deadOutpoints.add(channel.channel_outpoint)
+        onProgress(
+          'That channel was closed on-chain while you were away (its funding cell is spent), so payments cannot route through it. Opening a fresh channel — your settled balance is already back in your CKB address.',
+        )
+        opened = false
+        lastState = ''
+      }
     } else if (!opened) {
       onProgress(`Opening channel to hub with ${fundingCkb} CKB…`)
       const { temporaryChannelId } = await openChannelToHub(node, fundingCkb)

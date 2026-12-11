@@ -133,6 +133,16 @@ Working on CKB testnet (see `BUILD-LOG.md` and `evidence/` for hashes):
   then three plain steps and an explicit "if a payment fails, nothing
   is charged" promise. Verified by 13/13 harness assertions on
   10 Dec (`evidence/2026-12-10-product-e2e.json`)
+- Stale-channel recovery (11 Dec): channel readiness is verified
+  against the chain — if a channel was closed on-chain while the
+  merchant was away, the dashboard detects the spent funding cell,
+  explains it in plain words, and opens a fresh channel instead of
+  presenting a ready channel that can never settle. Proven by the
+  11 Dec regression (`evidence/2026-12-11-regression.json`, 13/13)
+- Hosted judge path (10 Dec): the public demo at
+  https://fiber-paylink.vercel.app settles a real sale + 1% fee over
+  the PayLink LSP's public WSS endpoint
+  (`evidence/2026-12-10-hosted-rehearsal.json`)
 
 Not yet / limitations:
 

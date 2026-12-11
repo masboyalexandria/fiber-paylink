@@ -674,3 +674,122 @@ green, and only then is the hosted demo judge-tryable end to end.
 - Fixes along the way: LSP auto-accept funding 2000->500 CKB (free balance was 1999.99); test identities refilled 100,000 CKB each from Nervos Pudge Faucet; PayPage autostart now honors hash-query params (commit dfafad1).
 - Endpoint guard: relay/guard.sh + cron fiber-lsp-guard every 30m (restarts fnn/relay agent/RPC relay if down; silent when healthy).
 - Pending: Cloudflare token rotation (exposed in chat/email 10 Dec) — night session; demo video re-record at hosted URL; Matthew frozen package 14 Dec.
+
+## 11 Dec 2026 — stale-channel fix + regression green + Sandbox verdict (cron `fiber-build-11des`)
+
+### 1. Regression first FAILED, root cause proven, product fixed
+
+The 11 Dec local regression (`scripts-e2e-product.mjs`) failed at the
+resumed-link payment: `PathFind error: no path found`. Diagnosis:
+the 8 Dec channels
+(`0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff`,
+`0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc`,
+`0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e`)
+are **Closed** on the LSP (closed during the 10 Dec evening hosted
+migration, which opened fresh channels from the hosted profiles),
+but the local browser profiles still reported them `ChannelReady`
+from stored state. The buyer's graph therefore had no live
+LSP→merchant edge. The old funding cells read `unknown` (spent) via
+CKB RPC `get_live_cell`, the new ones `live` — the chain knew, the
+browser did not.
+
+Product fix (`src/lib/fiber.ts`): `ensureHubChannel` now verifies a
+`ChannelReady` channel's funding cell is still live on-chain before
+reusing it. A spent funding cell is reported in plain words ("That
+channel was closed on-chain while you were away… Opening a fresh
+channel — your settled balance is already back in your CKB
+address") and a fresh channel is opened. RPC failure is treated as
+"assume live" so a flaky RPC never blocks a working channel. This
+matters beyond the harness: any merchant returning after a hub-side
+closure would otherwise see a ready channel that can never settle.
+
+Regression rerun green (`evidence/2026-12-11-regression.json`,
+13/13 PASS): fresh channels merchant
+`0x9d80dd4806a4b090501f768b7ba827c7d714ebe5fcce8952bb60cb7ffbe599ea`
+(funding tx
+`0xbb328e8fb9414ee38d7abd205c583508d2ff41ce35d9e99ded030745a0c6f6b3`,
+https://pudge.explorer.nervos.org/transaction/0xbb328e8fb9414ee38d7abd205c583508d2ff41ce35d9e99ded030745a0c6f6b3)
+and buyer
+`0xb66301e31bdcee2d60d4037f2d917655c49fde04a14935734716fea87ad77474`
+(funding tx
+`0x98cc07c546ca2a619e934cd339d25d7ce7bc7eab0f754f652512452ae74421cd`,
+https://pudge.explorer.nervos.org/transaction/0x98cc07c546ca2a619e934cd339d25d7ce7bc7eab0f754f652512452ae74421cd);
+sale payment hash
+`0xa3da18321e94f9717f64c5e683af80932fd2801318307c8453c180e75aa8835e`
+(preimage
+`0x736c1fe0490436a627552a3ed0b3c309383664407dd7001241bc805b67b15d85`,
+Success); 1% fee payment hash
+`0x72af5b16397359d83c574fdb70aad08ffd402fde25ced35089b7b026412f2acc`
+(paid). Independently verified against LSP `list_channels`:
+merchant 1400 → 1405.93994 (+6 −0.06 −0.00006), buyer 1400 →
+1393.994 (−6 −0.006), platform 400 → 400.06 (+0.06). Exact. (One
+harness mishap recorded honestly: the first failed run overwrote
+`evidence/2026-12-09-product-e2e.json` because `EVIDENCE_OUT` was
+not set; the file was restored from git byte-for-byte before the
+rerun, and the failed run's JSON is preserved outside the repo.)
+
+### 2. Endpoint guard — systemd edition verified
+
+`fiber-lsp-guard` (30 min interval) healthy: last run succeeded,
+next run scheduled; fnn/relay-agent/rpc-relay run as systemd units
+(`relay/systemd/`, Restart=always), all `active`; public relay
+`/health` = ok; hosted page serves COOP/COEP (verified by response
+headers). The guard reinstalls units if a VM replacement wipes
+`/etc`, restarts dead units, and logs public health.
+
+### 3. Vercel Sandbox evaluation — REJECTED as LSP host
+
+Read Vercel Sandbox limits/pricing (vendor docs via search,
+11 Dec): Hobby max session duration **45 minutes** (Pro 24 h);
+persistence snapshots the filesystem only — processes do not
+survive a stop; Hobby allotment 5 Active CPU hours + 420 GB-hours
+memory/month at $0, creation pauses when spent. An LSP must be
+continuously reachable across the multi-day judging window:
+45-minute sessions would mean restarting fnn and re-syncing channel
+state ~32×/day with judge-visible gaps and port-URL churn. Cost is
+not the blocker; session lifetime is. **Decision: not adopted.**
+The Cloudflare Workers relay (proven green 10 Dec, stable
+`workers.dev` hostname, free) remains the endpoint; Sandbox stays
+documented here as the evaluated-and-rejected alternative. No LSP
+keys or data were uploaded anywhere for this evaluation.
+
+### 4. Matthew packet progress
+
+- `docs/FNN-CONFIG-SANITIZED.md` added: versions (fnn v0.10.1
+  d9b6bbd, fiber-js ^0.10.1, Node v24.22.1), LSP public identity,
+  operative config fields, secret-handling statement (config file
+  contains no secrets; keys encrypted outside the repo).
+- Evidence manifest generator extended to include hosted
+  judge-path sales (link → channel funding txs → settlement → fee)
+  and regenerated: 4 local settled sales + the 10 Dec hosted sale.
+  Auto-accept figure corrected to 500 CKB. Frozen commit +
+  lockfile + SHA-256 manifest still land 13–14 Dec after the final
+  deploy, per plan.
+
+### 5. Submission draft
+
+First full draft of the 15 CKBoost subtasks written
+(`../SUBMISSION-DRAFT.md`): sourced market (e-Conomy SEA 2025:
+Indonesia ~US$100B digital-economy GMV, e-commerce US$71B, 2.6B
+video-commerce transactions, ~800k sellers; World Bank Global
+Findex 2024: ~2.7% credit-card ownership, ~92M unbanked adults),
+specific persona (small Indonesian digital seller without a card
+rail), <1-minute onboarding, explicit 1% revenue model, honest
+limitations in subtask 9 (operator-issued fee invoice, localStorage
+custody, CKB testnet, single-VM LSP liveness). Final texts 15–16
+Dec; prize split re-verified live at submit.
+
+### 6. Cloudflare token rotation — packet ready, night session
+
+Rotation not yet executed (needs Mas's one Cloudflare login).
+One-by-one night-session packet prepared
+(`../TOKEN-ROTATION-PACKET.md`): new token → relay redeploy +
+health/WSS verify → revoke old token → verify old token rejected →
+delete the email that carried it → log result. The relay keeps
+running on the current token until the new one is proven, so the
+judge path is never at risk. No token value is printed anywhere.
+
+Next: 12 Dec product final + submission draft matures; 13–14 Dec
+final deploy + two-browser hosted rehearsal + hosted video
+re-record; 14 Dec Matthew frozen package sent; submit 17 Dec.
+Hard stop **19 Dec 07:59 WITA**.

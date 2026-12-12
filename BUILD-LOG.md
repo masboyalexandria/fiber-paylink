@@ -825,3 +825,8 @@ channel migration for the same identities) — exactly the
 stale-channel path the new on-chain readiness check now handles.
 The hosted harness now takes `EVIDENCE_OUT`/`SHOT_PREFIX` env vars
 so a rerun can never overwrite an earlier day's evidence.
+
+### Rotasi token Cloudflare selesai 11 Des 2026 21:13 WITA
+- Token baru "Edit Cloudflare Workers 2026-12" (id be0e3b295c730488bc15aa7c01696203) dibuat dari template yang sama (13 grup izin, termasuk Workers Scripts Edit); registri dashboard menunjukkan active; pembacaan daftar Workers scripts sukses (fiber-paylink-relay terdaftar). Nilai token tidak pernah masuk chat/log.
+- Token lama "Edit Cloudflare Workers" (id 706612f1ff874a598cb56e0f59f50557, yang terekspos 10 Des) DIHAPUS; daftar token sesudah reload hanya menyisakan token baru.
+- Relay /health = ok sesudah rotasi. Email berisi token lama (Gmail 1a25e48de58f4dd5) belum bisa dihapus via CLI (403 scope) — token di dalamnya sudah mati, penghapusan tinggal kebersihan; perlu 1 ketukan Mas di Gmail bila diinginkan.

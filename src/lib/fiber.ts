@@ -219,6 +219,16 @@ export function isChannelReady(channel: Channel): boolean {
   return channel.state.state_name === 'ChannelReady'
 }
 
+/** Plain-words channel state for merchant/buyer screens. */
+export function friendlyChannelState(channel: Channel): string {
+  const state = channel.state.state_name
+  if (state === 'ChannelReady') return 'ready to pay and receive'
+  if (state.includes('ShuttingDown') || state.includes('Closing'))
+    return 'closing — settled balance returns to your CKB address'
+  if (state.includes('Closed')) return 'closed'
+  return 'setting up on-chain (a few minutes)'
+}
+
 /**
  * Is the channel's funding cell still live on CKB? A channel can be
  * closed on-chain (e.g. by the hub) while this browser was offline;
@@ -250,6 +260,37 @@ export async function isFundingCellLive(channel: Channel): Promise<boolean> {
     return body?.result?.status === 'live'
   } catch {
     return true
+  }
+}
+
+/**
+ * Is the channel's funding cell provably spent? Stricter than
+ * isFundingCellLive: the funding transaction must be committed AND its
+ * cell no longer live. A funding transaction that is still pending (or
+ * unknown to the RPC) is not spent — a channel still negotiating its
+ * funding must never be mistaken for a dead one. RPC failure → not
+ * spent (assume alive).
+ */
+export async function isFundingCellSpent(channel: Channel): Promise<boolean> {
+  const outpoint = channel.channel_outpoint
+  if (!outpoint || outpoint.length < 74) return false
+  const txHash = outpoint.slice(0, 66)
+  try {
+    const res = await fetch(endpointOverrides().rpcUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'get_transaction',
+        params: [txHash],
+      }),
+    })
+    const body = await res.json()
+    if (body?.result?.tx_status?.status !== 'committed') return false
+    return !(await isFundingCellLive(channel))
+  } catch {
+    return false
   }
 }
 
@@ -285,6 +326,13 @@ export async function ensureHubChannel(
   // browser was offline). The node may still call them ChannelReady;
   // never reuse them — open a fresh channel instead.
   const deadOutpoints = new Set<string>()
+  // A channel whose funding cell is spent can never become ready again,
+  // but the node may keep it in a non-Closed state (e.g. ShuttingDown
+  // while its closing transaction is rejected because the funding cell
+  // is already gone). Track how long a non-ready state persists so a
+  // stuck channel is recognised as dead instead of blocking forever.
+  let stateSince = Date.now()
+  let stateSeen = ''
   while (Date.now() < deadline) {
     const channels = await listChannels(node)
     const channel = channels.find(
@@ -304,14 +352,31 @@ export async function ensureHubChannel(
         )
         lastState = state
       }
-      if (isChannelReady(channel)) {
-        if (await isFundingCellLive(channel)) return channel
-        deadOutpoints.add(channel.channel_outpoint)
-        onProgress(
-          'That channel was closed on-chain while you were away (its funding cell is spent), so payments cannot route through it. Opening a fresh channel — your settled balance is already back in your CKB address.',
-        )
-        opened = false
-        lastState = ''
+      if (state !== stateSeen) {
+        stateSeen = state
+        stateSince = Date.now()
+      }
+      const closing =
+        state.includes('ShuttingDown') || state.includes('Closing')
+      const stuckNonReady =
+        !isChannelReady(channel) && Date.now() - stateSince > 180_000
+      if (isChannelReady(channel) || closing || stuckNonReady) {
+        if (isChannelReady(channel) && (await isFundingCellLive(channel)))
+          return channel
+        if (await isFundingCellSpent(channel)) {
+          deadOutpoints.add(channel.channel_outpoint)
+          onProgress(
+            'That channel was closed on-chain while you were away (its funding cell is spent), so payments cannot route through it. Opening a fresh channel — your settled balance is already back in your CKB address.',
+          )
+          opened = false
+          lastState = ''
+          stateSeen = ''
+          stateSince = Date.now()
+        } else if (closing && Date.now() - stateSince < 6_000) {
+          onProgress(
+            'Your previous channel is closing on-chain. A fresh channel opens as soon as the close settles.',
+          )
+        }
       }
     } else if (!opened) {
       onProgress(`Opening channel to hub with ${fundingCkb} CKB…`)

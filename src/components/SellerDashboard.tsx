@@ -11,6 +11,7 @@ import {
   payInvoice,
   getCkbBalanceCkb,
   friendlyPaymentError,
+  friendlyChannelState,
   getHubPubkey,
   fundingTxHash,
   pudgeTxUrl,
@@ -342,7 +343,7 @@ export default function SellerDashboard() {
         : !readyChannel && !pendingChannel
           ? 'Step 3 of 4: open your payment channel. Your CKB stays yours — the channel is what makes buyer payments instant.'
           : !readyChannel && pendingChannel
-            ? 'Almost there: your channel is confirming on-chain. This usually takes a few minutes — you can create links as soon as it shows ChannelReady.'
+            ? 'Almost there: your channel is confirming on-chain. This usually takes a few minutes — you can create links as soon as it shows "ready to pay and receive" below.'
             : links.length === 0
               ? 'Step 4 of 4: create your first payment link below, then share it anywhere — chat, social bio, or QR.'
               : null
@@ -455,7 +456,7 @@ export default function SellerDashboard() {
           <p className="hint">
             Your channel is setting up on-chain — this usually takes a few minutes while the
             funding transaction confirms. Keep this tab open; you can create links once it
-            shows ChannelReady. No CKB is spent on setup beyond the funding you chose, and
+            shows "ready to pay and receive". No CKB is spent on setup beyond the funding you chose, and
             that funding stays in your channel balance.
           </p>
         )}
@@ -470,7 +471,7 @@ export default function SellerDashboard() {
           const tx = fundingTxHash(c)
           return (
             <p key={c.channel_id}>
-              Channel <code>{c.channel_id.slice(0, 18)}…</code> — {c.state.state_name} · yours{' '}
+              Channel <code>{c.channel_id.slice(0, 18)}…</code> — {friendlyChannelState(c)} · yours{' '}
               {hexToCkb(c.local_balance)} CKB · hub {hexToCkb(c.remote_balance)} CKB
               {tx && (
                 <>

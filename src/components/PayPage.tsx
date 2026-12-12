@@ -10,6 +10,7 @@ import {
   getCkbBalanceCkb,
   friendlyPaymentError,
   hexToCkb,
+  friendlyChannelState,
   type RunningNode,
   type Channel,
 } from '../lib/fiber'
@@ -132,7 +133,7 @@ export default function PayPage() {
     )
     if (!ready) {
       const message =
-        'Your payment channel is not ready yet. Channel setup confirms on-chain and usually takes a few minutes — wait for "ChannelReady" below, then pay.'
+        'Your payment channel is not ready yet. Channel setup confirms on-chain and usually takes a few minutes — wait until it shows "ready to pay and receive" below, then pay.'
       setError(message)
       setPhase('failed')
       pushLog(`Payment not attempted: ${message}`)
@@ -348,7 +349,7 @@ export default function PayPage() {
         </p>
         {channels.map((c) => (
           <p key={c.channel_id}>
-            Channel {c.state.state_name} · yours {hexToCkb(c.local_balance)} CKB · hub{' '}
+            Channel {friendlyChannelState(c)} · yours {hexToCkb(c.local_balance)} CKB · hub{' '}
             {hexToCkb(c.remote_balance)} CKB
           </p>
         ))}

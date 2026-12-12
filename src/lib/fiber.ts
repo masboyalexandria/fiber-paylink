@@ -441,6 +441,15 @@ export async function createInvoice(
   }
 }
 
+/** Current status of a payment this node sent ('Success' | 'Failed' | in-flight states). */
+export async function getPaymentStatus(
+  node: RunningNode,
+  paymentHash: string,
+): Promise<string> {
+  const payment = await node.fiber.getPayment({ payment_hash: paymentHash })
+  return payment.status
+}
+
 export async function getInvoice(
   node: RunningNode,
   paymentHash: string,
@@ -472,6 +481,10 @@ export async function payInvoice(
   const parsed = await parseInvoice(node, invoiceAddress)
   const paymentHash = parsed.invoice.data.payment_hash
   onProgress(`Sending payment for invoice ${paymentHash.slice(0, 18)}…`)
+  // A dropped hub connection (relay reconnect cycle, tab sleep) must
+  // not strand a payment: make sure the hub peer is connected before
+  // sending, and re-check while the payment is in flight.
+  await ensureHubConnected(node).catch(() => {})
   let payment: GetPaymentCommandResult | null = null
   const routeDeadline = Date.now() + 3 * 60_000
   for (;;) {
@@ -497,10 +510,15 @@ export async function payInvoice(
   }
   onProgress(`Payment status: ${payment.status}`)
   const deadline = Date.now() + timeoutMs
+  let polls = 0
   while (payment.status !== 'Success' && payment.status !== 'Failed' && Date.now() < deadline) {
     await sleep(3000)
     payment = await node.fiber.getPayment({ payment_hash: paymentHash })
     onProgress(`Payment status: ${payment.status}`)
+    polls++
+    if (polls % 10 === 0 && payment.status !== 'Success' && payment.status !== 'Failed') {
+      await ensureHubConnected(node).catch(() => {})
+    }
   }
   return payment
 }

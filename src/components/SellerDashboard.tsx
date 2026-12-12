@@ -7,6 +7,7 @@ import {
   listChannels,
   createInvoice,
   getInvoice,
+  getPaymentStatus,
   cancelInvoice,
   payInvoice,
   getCkbBalanceCkb,
@@ -225,12 +226,27 @@ export default function SellerDashboard() {
                 ...l,
                 feeCkb: fee,
                 feePaymentHash: payment.payment_hash,
-                feeStatus: payment.status === 'Success' ? 'paid' : 'failed',
+                // An in-flight payment is not a failed one: the fee
+                // TLC can still settle (e.g. after a hub reconnect),
+                // and the dashboard poll below resolves it. Only a
+                // node-reported Failed marks the fee failed.
+                feeStatus:
+                  payment.status === 'Success'
+                    ? 'paid'
+                    : payment.status === 'Failed'
+                      ? 'failed'
+                      : 'pending',
               }
             : l,
         ),
       )
-      pushLog(`Fee payment ${payment.status}.`)
+      pushLog(
+        payment.status === 'Success'
+          ? 'Fee payment settled.'
+          : payment.status === 'Failed'
+            ? 'Fee payment failed — nothing was charged. You can pay the fee again.'
+            : 'Fee payment is still settling — this page keeps checking and will mark it paid when it lands.',
+      )
       await refresh()
     },
     [persistLinks, pushLog, refresh],
@@ -271,6 +287,26 @@ export default function SellerDashboard() {
         const next = [...linksRef.current]
         for (let i = 0; i < next.length; i++) {
           const link = next[i]
+          // Resolve a fee payment that was still in flight when its
+          // pay action returned: flip to paid/failed on the node's
+          // word, so a slow settlement never reads as a failure.
+          if (link.status === 'paid' && link.feeStatus === 'pending' && link.feePaymentHash) {
+            try {
+              const status = await getPaymentStatus(node, link.feePaymentHash)
+              if (status === 'Success') {
+                next[i] = { ...link, feeStatus: 'paid' }
+                changed = true
+                pushLog(`Fee settled for "${link.item}".`)
+              } else if (status === 'Failed') {
+                next[i] = { ...link, feeStatus: 'failed' }
+                changed = true
+                pushLog(`Fee payment failed for "${link.item}" — nothing was charged.`)
+              }
+            } catch {
+              // transient error; next tick retries
+            }
+            continue
+          }
           if (link.status !== 'active') continue
           try {
             const invoice = await getInvoice(node, link.paymentHash)
@@ -571,7 +607,10 @@ export default function SellerDashboard() {
                   Resume
                 </button>
               )}
-              {link.status === 'paid' && link.feeStatus !== 'paid' && (
+              {link.status === 'paid' && link.feeStatus === 'pending' && link.feePaymentHash && (
+                <span className="hint"> — fee payment settling, this page keeps checking.</span>
+              )}
+              {link.status === 'paid' && link.feeStatus !== 'paid' && !(link.feeStatus === 'pending' && link.feePaymentHash) && (
                 <span className="fee-box">
                   <input
                     placeholder="Paste the 1% fee invoice (fibt1…)"

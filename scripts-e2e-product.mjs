@@ -327,6 +327,16 @@ try {
     "platform sees fee paid",
   );
   record("platform fee settled", feeSale);
+  await waitFor(
+    seller.page,
+    (id) => {
+      const l = window.__paylink?.links?.find((x) => x.id === id);
+      return l?.feeStatus === "paid" ? { ok: true, link: l } : { ok: false, feeStatus: l?.feeStatus };
+    },
+    6 * 60000,
+    "merchant fee flips to paid",
+    link.id,
+  );
   const merchantAfterFee = await seller.page.evaluate(
     (id) => window.__paylink.links.find((l) => l.id === id),
     link.id,

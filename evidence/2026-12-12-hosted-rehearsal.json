@@ -1,0 +1,326 @@
+{
+  "run": "hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)",
+  "startedAt": "2026-12-12T01:26:40.924Z",
+  "base": "https://fiber-paylink.vercel.app",
+  "steps": [
+    {
+      "step": "hosted merchant node booted (public endpoints)",
+      "at": "2026-12-12T01:27:00.572Z",
+      "ok": true,
+      "pubkey": "03bcb0561b8b134051831ad96fd70e90103af99ac5374768172d78a822359aab01",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad"
+    },
+    {
+      "step": "hosted merchant channel ready via public LSP WSS",
+      "at": "2026-12-12T01:28:18.666Z",
+      "channel": {
+        "channel_id": "0x78b4f937363a1d4f30f1bbf49f61bfadc3620568a36a9709c515d9f0392cc2e1",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe00000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x7ce799c0542a825ceaaab7a21da01962acd026508f5a2dd644f3f501cfa5b68f",
+        "created_at": "0x1a267dc7ad2",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "hosted buyer channel ready",
+      "at": "2026-12-12T01:30:03.336Z",
+      "channel": {
+        "channel_id": "0x626ea2bdda36a850a56dae9e1a0f6113801f92c1e1820cd68083565a13e57e62",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0xc39d67e10be9d9ab941bfa4389a7fbf45b0cd8f62106894c00b3085588b4755e00000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x86c4258976d378b27ad169fa3bc58ec738372c18b14b94dc5331da1b3a379013",
+        "created_at": "0x1a267dde40d",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      },
+      "buyerBefore": 1400
+    },
+    {
+      "step": "hosted payment link created",
+      "at": "2026-12-12T01:30:06.343Z",
+      "link": {
+        "id": "35574673",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vk7643ceqt0y9y5cnrvqj00zg98rxt6faafwqmlmcjagk2ll3v84w6798xvt9kt7jaae0tz68gxfsdt389ecyztjwef5euq5xxxv3nxgzlslpfxpwp5apa9cr9n4v3s6cyp2clu6kd8undr0eqmy7sqe500tq5gvjhv7kq854wejz0yfy3mukp6uhe08zm6mcr2vvpwtvgx5d3twc9nlau609ewprtsdyeca6defapgxq6jftwgq03pexwalz7epjev55al4eusdc2p9yhu7kfhhf857dqzpzktzhfknl3qyq3gqs565l5p55p3jlv2w4vvfsl7ah944873myghspqfyqnx",
+        "paymentHash": "0x355746736650fe5a8fa5a152174968584b8fc9fa163478a43b354dbfcdc4125d",
+        "status": "active",
+        "createdAt": "2026-12-12T01:30:03.348Z"
+      }
+    },
+    {
+      "step": "hosted sale settled",
+      "at": "2026-12-12T01:31:44.305Z",
+      "payment": {
+        "payment_hash": "0x355746736650fe5a8fa5a152174968584b8fc9fa163478a43b354dbfcdc4125d",
+        "payment_preimage": "0x052bdcb2ca1389498c25ca53f07006804550652ca43508e022692f4aec3dc30c",
+        "status": "Success",
+        "created_at": "0x1a267e089e5",
+        "last_updated_at": "0x1a267e08e24",
+        "fee": "0x61a80"
+      }
+    },
+    {
+      "step": "hosted merchant recorded sale",
+      "at": "2026-12-12T01:31:44.431Z",
+      "ok": true,
+      "link": {
+        "id": "35574673",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vk7643ceqt0y9y5cnrvqj00zg98rxt6faafwqmlmcjagk2ll3v84w6798xvt9kt7jaae0tz68gxfsdt389ecyztjwef5euq5xxxv3nxgzlslpfxpwp5apa9cr9n4v3s6cyp2clu6kd8undr0eqmy7sqe500tq5gvjhv7kq854wejz0yfy3mukp6uhe08zm6mcr2vvpwtvgx5d3twc9nlau609ewprtsdyeca6defapgxq6jftwgq03pexwalz7epjev55al4eusdc2p9yhu7kfhhf857dqzpzktzhfknl3qyq3gqs565l5p55p3jlv2w4vvfsl7ah944873myghspqfyqnx",
+        "paymentHash": "0x355746736650fe5a8fa5a152174968584b8fc9fa163478a43b354dbfcdc4125d",
+        "status": "paid",
+        "createdAt": "2026-12-12T01:30:03.348Z",
+        "paidAt": "2026-12-12T01:31:41.949Z",
+        "feeStatus": "pending"
+      },
+      "channels": [
+        {
+          "channel_id": "0x78b4f937363a1d4f30f1bbf49f61bfadc3620568a36a9709c515d9f0392cc2e1",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe00000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20b07dfc00",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x938580c00",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x5572a9ec345a13091fd42455b5bfbf359c5ff037237a16c199e4a97797f64216",
+          "created_at": "0x1a267dc7ad2",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0xde4863d8a586301373abccaee32be8816a521c49655f3a3b591630b7497d1544",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0xbaa65ffd6009dbe82b18aaa3c2fe8436d6f375245c6a440749c16aab74cd360900000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20b040e360",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x9389524a0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x8f073b06879d48f50c8bc98f2d1da3ab10fb8a75985d15a9a66362412fbf2f0f",
+          "created_at": "0x1a262ad881f",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0x57135c1be0069f968fba7f09e29d19c2a8c734650cb0e03ea3d830f3122a5a85",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x3e924503b3cb67309ad10613f677ba9c6447dc4d4e9a017039a8bf86ee29ab9700000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ShuttingDown",
+            "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+          },
+          "local_balance": "0x20b040e360",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x9389524a0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x3524408b185e49ad5d3cd7094b580127fa2393d546f938ba57952d9f3d5e0454",
+          "created_at": "0x1a25eabfc1d",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        }
+      ]
+    },
+    {
+      "step": "hosted fee invoice created",
+      "at": "2026-12-12T01:32:06.017Z",
+      "feeLink": {
+        "id": "b752ce57",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.04,
+        "invoice": "fibt40000001pcv7vx0fwe2gfw0pmm6vkwyk60geqxh4y5cnrv93wr02mqhrrglaug2394k93all5au9er3tj520cyptduhqpz5ulvdtahdk84gfy6k5pqy7j6sdw25mla4duv0evmrpe67xmcw9j0mxj4jlc8m4z827xveg0r35j936cx7ydlwfy760swx6juhd6xhvk7ween9yjrklvr86hkzhtt95wcvdts278zects4jjf4hhfpvzaq5sv5dp4kqqr8sqwtn20ed75zj0z7hmn0k58h3klfte27azqhw6n5h4ru699vzw8pax73tjnxkndaeq9r49gh0avf8u5qtwd59mvlznl07rat7z9d0xf4gpq47qq5",
+        "paymentHash": "0xb752ce575fefc2ec56ccd3ca6ff302c0d40381d5157a9ab36016df50e4db09a7",
+        "status": "active",
+        "createdAt": "2026-12-12T01:32:03.022Z"
+      }
+    },
+    {
+      "step": "hosted fee settled",
+      "at": "2026-12-12T01:37:09.369Z",
+      "merchantAfterFee": {
+        "id": "35574673",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vk7643ceqt0y9y5cnrvqj00zg98rxt6faafwqmlmcjagk2ll3v84w6798xvt9kt7jaae0tz68gxfsdt389ecyztjwef5euq5xxxv3nxgzlslpfxpwp5apa9cr9n4v3s6cyp2clu6kd8undr0eqmy7sqe500tq5gvjhv7kq854wejz0yfy3mukp6uhe08zm6mcr2vvpwtvgx5d3twc9nlau609ewprtsdyeca6defapgxq6jftwgq03pexwalz7epjev55al4eusdc2p9yhu7kfhhf857dqzpzktzhfknl3qyq3gqs565l5p55p3jlv2w4vvfsl7ah944873myghspqfyqnx",
+        "paymentHash": "0x355746736650fe5a8fa5a152174968584b8fc9fa163478a43b354dbfcdc4125d",
+        "status": "paid",
+        "createdAt": "2026-12-12T01:30:03.348Z",
+        "paidAt": "2026-12-12T01:31:41.949Z",
+        "feeStatus": "failed",
+        "feeCkb": 0.04,
+        "feePaymentHash": "0xb752ce575fefc2ec56ccd3ca6ff302c0d40381d5157a9ab36016df50e4db09a7"
+      }
+    },
+    {
+      "step": "diagnosis seller",
+      "at": "2026-12-12T01:37:09.370Z",
+      "state": {
+        "paylink": {
+          "phase": "running",
+          "log": [
+            "1:34:09 AM Payment status: Inflight",
+            "1:34:12 AM Payment status: Inflight",
+            "1:34:15 AM Payment status: Inflight",
+            "1:34:18 AM Payment status: Inflight",
+            "1:34:21 AM Payment status: Inflight",
+            "1:34:24 AM Payment status: Inflight",
+            "1:34:27 AM Payment status: Inflight",
+            "1:34:30 AM Payment status: Inflight",
+            "1:34:33 AM Payment status: Inflight",
+            "1:34:36 AM Payment status: Inflight",
+            "1:34:39 AM Payment status: Inflight",
+            "1:34:42 AM Payment status: Inflight",
+            "1:34:45 AM Payment status: Inflight",
+            "1:34:48 AM Payment status: Inflight",
+            "1:34:51 AM Payment status: Inflight",
+            "1:34:54 AM Payment status: Inflight",
+            "1:34:57 AM Payment status: Inflight",
+            "1:35:00 AM Payment status: Inflight",
+            "1:35:03 AM Payment status: Inflight",
+            "1:35:06 AM Payment status: Inflight",
+            "1:35:09 AM Payment status: Inflight",
+            "1:35:12 AM Payment status: Inflight",
+            "1:35:15 AM Payment status: Inflight",
+            "1:35:18 AM Payment status: Inflight",
+            "1:35:21 AM Payment status: Inflight",
+            "1:35:24 AM Payment status: Inflight",
+            "1:35:27 AM Payment status: Inflight",
+            "1:35:30 AM Payment status: Inflight",
+            "1:35:33 AM Payment status: Inflight",
+            "1:35:36 AM Payment status: Inflight",
+            "1:35:39 AM Payment status: Inflight",
+            "1:35:42 AM Payment status: Inflight",
+            "1:35:45 AM Payment status: Inflight",
+            "1:35:48 AM Payment status: Inflight",
+            "1:35:51 AM Payment status: Inflight",
+            "1:35:54 AM Payment status: Inflight",
+            "1:35:57 AM Payment status: Inflight",
+            "1:36:00 AM Payment status: Inflight",
+            "1:36:03 AM Payment status: Inflight",
+            "1:36:06 AM Payment status: Inflight",
+            "1:36:09 AM Payment status: Inflight",
+            "1:36:12 AM Payment status: Inflight",
+            "1:36:15 AM Payment status: Inflight",
+            "1:36:18 AM Payment status: Inflight",
+            "1:36:21 AM Payment status: Inflight",
+            "1:36:24 AM Payment status: Inflight",
+            "1:36:27 AM Payment status: Inflight",
+            "1:36:30 AM Payment status: Inflight",
+            "1:36:33 AM Payment status: Inflight",
+            "1:36:36 AM Payment status: Inflight",
+            "1:36:39 AM Payment status: Inflight",
+            "1:36:42 AM Payment status: Inflight",
+            "1:36:45 AM Payment status: Inflight",
+            "1:36:48 AM Payment status: Inflight",
+            "1:36:51 AM Payment status: Inflight",
+            "1:36:54 AM Payment status: Inflight",
+            "1:36:57 AM Payment status: Inflight",
+            "1:37:00 AM Payment status: Inflight",
+            "1:37:03 AM Payment status: Inflight",
+            "1:37:06 AM Payment status: Inflight",
+            "1:37:06 AM Fee payment Inflight."
+          ],
+          "error": null
+        },
+        "pay": null
+      }
+    },
+    {
+      "step": "diagnosis buyer",
+      "at": "2026-12-12T01:37:09.758Z",
+      "state": {
+        "paylink": null,
+        "pay": {
+          "phase": "paid",
+          "log": [
+            "1:30:07 AM Starting your payment node (Fiber WASM)…",
+            "1:30:11 AM Node running. Connecting to Fiber hub…",
+            "1:31:35 AM Connected.",
+            "1:31:35 AM Invoice verified: 4 CKB.",
+            "1:31:38 AM Sending payment for invoice 0x355746736650fe5a…",
+            "1:31:38 AM Payment status: Created",
+            "1:31:41 AM Payment status: Success"
+          ],
+          "error": null
+        }
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "hosted page is cross-origin isolated",
+      "ok": true,
+      "detail": "crossOriginIsolated=true"
+    },
+    {
+      "name": "merchant channel is to the PayLink LSP",
+      "ok": true,
+      "detail": "channel peer 026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc"
+    },
+    {
+      "name": "hosted sale succeeds over public WSS",
+      "ok": true,
+      "detail": "status=Success"
+    },
+    {
+      "name": "hosted merchant link records fee paid",
+      "ok": false,
+      "detail": "feeStatus=failed, fee hash 0xb752ce575fefc2ec56ccd3ca6ff302c0d40381d5157a9ab36016df50e4db09a7"
+    }
+  ],
+  "screenshots": [
+    "evidence/2026-12-12-hosted-hosted-buyer-product.png",
+    "evidence/2026-12-12-hosted-hosted-buyer-receipt.png",
+    "evidence/2026-12-12-hosted-hosted-failure-seller.png",
+    "evidence/2026-12-12-hosted-hosted-failure-buyer.png"
+  ],
+  "finishedAt": "2026-12-12T01:37:09.369Z",
+  "verdict": "FAILED: Assertion failed: hosted merchant link records fee paid — feeStatus=failed, fee hash 0xb752ce575fefc2ec56ccd3ca6ff302c0d40381d5157a9ab36016df50e4db09a7"
+}

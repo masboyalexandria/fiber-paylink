@@ -242,6 +242,19 @@ try {
 
   await fire(seller.page, `window.__paylink.actions.payFee("${link.id}", ${JSON.stringify(feeLink.invoice)})`);
   await awaitJob(seller.page, 10 * 60000, "hosted fee payment");
+  // A fee payment still in flight when payFee returns is 'pending',
+  // not failed; the dashboard poll flips it to paid on settlement.
+  // Wait for that flip the way a merchant watching the page would.
+  await waitFor(
+    seller.page,
+    (id) => {
+      const l = window.__paylink?.links?.find((x) => x.id === id);
+      return l?.feeStatus === "paid" ? { ok: true, link: l } : { ok: false, feeStatus: l?.feeStatus };
+    },
+    6 * 60000,
+    "hosted merchant fee flips to paid",
+    link.id,
+  );
   const merchantAfterFee = await seller.page.evaluate(
     (id) => window.__paylink.links.find((l) => l.id === id),
     link.id,

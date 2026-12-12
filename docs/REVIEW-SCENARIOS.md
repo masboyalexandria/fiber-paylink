@@ -102,6 +102,23 @@ RPC, not from the UI under test.
 - **Observed:** validation in the create-link action + pay pre-flight;
   exercised implicitly on every cold-profile harness boot.
 
+### F7. Returning merchant whose channel closed while offline (12 Dec)
+- **Expected:** the dashboard detects the dead channel from the chain
+  (funding tx committed, funding cell spent) even when the local node
+  still reports it `ShuttingDown`/`ChannelReady`, says so in plain
+  words, and opens a fresh channel instead of waiting forever. A
+  channel still negotiating funding (tx pending) is never mistaken
+  for dead.
+- **Observed:** 12 Dec regression — the 11 Dec merchant channel
+  (`0x9d80dd4806a4b090501f768b7ba827c7d714ebe5fcce8952bb60cb7ffbe599ea`)
+  was Closed on the LSP while the browser node looped a rejected
+  force-close; after the fix the dashboard marked it spent, opened
+  channel `0x91301c315cd7142cf0343661e0951c499d80d143a496807e45cd0f71ec88a8a7`
+  (funding tx
+  `0x8a6c3bc68340f4aac36c3aaf1d62c18418b74794498c3c0a32ac0fcc8a131d50`,
+  committed, cell live), and the full product flow settled
+  (`evidence/2026-12-12-regression.json`, 13/13 PASS).
+
 ## Invariants a reviewer can check independently
 
 1. Every funding tx in the manifest is `committed` on Pudge and its

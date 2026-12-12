@@ -28,7 +28,7 @@ export function feeFor(priceCkb: number): number {
 }
 
 export function loadMerchantName(): string {
-  return localStorage.getItem(NAME_KEY) ?? 'Mas Boy Store'
+  return localStorage.getItem(NAME_KEY) ?? 'My Shop'
 }
 
 export function saveMerchantName(name: string): void {

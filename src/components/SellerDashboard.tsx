@@ -374,6 +374,7 @@ export default function SellerDashboard() {
         <label>
           Shop name{' '}
           <input
+            placeholder="Your shop name (buyers see this)"
             value={merchantName}
             onChange={(e) => {
               setMerchantName(e.target.value)

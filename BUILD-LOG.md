@@ -830,3 +830,169 @@ so a rerun can never overwrite an earlier day's evidence.
 - Token baru "Edit Cloudflare Workers 2026-12" (id be0e3b295c730488bc15aa7c01696203) dibuat dari template yang sama (13 grup izin, termasuk Workers Scripts Edit); registri dashboard menunjukkan active; pembacaan daftar Workers scripts sukses (fiber-paylink-relay terdaftar). Nilai token tidak pernah masuk chat/log.
 - Token lama "Edit Cloudflare Workers" (id 706612f1ff874a598cb56e0f59f50557, yang terekspos 10 Des) DIHAPUS; daftar token sesudah reload hanya menyisakan token baru.
 - Relay /health = ok sesudah rotasi. Email berisi token lama (Gmail 1a25e48de58f4dd5) belum bisa dihapus via CLI (403 scope) — token di dalamnya sudah mati, penghapusan tinggal kebersihan; perlu 1 ketukan Mas di Gmail bila diinginkan.
+
+---
+
+## Product final + two robustness fixes — 12 Dec 2026 (cron `fiber-build-12des`)
+
+### 1. State verified; endpoint guard restored after VM restart
+
+The VM restarted overnight (08:41 WITA), wiping the systemd units.
+`scripts-infra-up.sh` brought the stack up manually; the guard
+script then reinstalled `fiber-fnn` / `fiber-relay-agent` /
+`fiber-rpc-relay` (all `active`, Restart=always) and the manual
+processes were retired in favour of the units. `fiber-lsp-guard`
+enabled, last run succeeded 08:38 WITA, next 09:08. Relay `/health`
+= ok. Hosted page serves COOP/COEP; the live asset contains the
+11 Dec stale-channel fix and the relay WSS endpoint. Cloudflare
+token rotation (11 Dec night session, logged above) verified:
+old token deleted (dashboard list after reload shows only the new
+token — a deleted token is rejected by the API), relay `/health`
+ok on 12 Dec, no token value printed anywhere.
+
+### 2. Regression first FAILED — stuck ShuttingDown channel; product fixed
+
+The 12 Dec local regression hung at merchant channel setup. Root
+cause: the 11 Dec merchant channel
+`0x9d80dd4806a4b090501f768b7ba827c7d714ebe5fcce8952bb60cb7ffbe599ea`
+was Closed on the LSP, but the browser node held it in
+`ShuttingDown`, looping a force-close transaction the chain kept
+rejecting (funding cell already spent). `ensureHubChannel` only
+checked funding-cell liveness for `ChannelReady` channels, so a
+non-Closed dead channel blocked opening a fresh one forever — the
+returning-merchant case the 11 Dec fix was meant to cover.
+
+Fix (`src/lib/fiber.ts`, commit `f15c0e8`): a channel in a closing
+state, or stuck in any non-ready state for over 3 minutes, is
+checked against the chain with the stricter `isFundingCellSpent`
+(funding tx committed AND cell no longer live — a still-pending
+funding tx is never mistaken for dead). A spent channel is marked
+dead in plain words and a fresh channel opens. Channel states are
+also shown to merchants/buyers in plain words ("ready to pay and
+receive", "closing — settled balance returns to your CKB address")
+instead of raw state names, and the default shop name for new
+merchants is now the neutral "My Shop" (commit `1b680b5`).
+
+Regression rerun green (`evidence/2026-12-12-regression.json`,
+13/13 PASS): fresh merchant channel
+`0x91301c315cd7142cf0343661e0951c499d80d143a496807e45cd0f71ec88a8a7`
+(funding tx
+`0x8a6c3bc68340f4aac36c3aaf1d62c18418b74794498c3c0a32ac0fcc8a131d50`,
+committed, cell live:
+https://pudge.explorer.nervos.org/transaction/0x8a6c3bc68340f4aac36c3aaf1d62c18418b74794498c3c0a32ac0fcc8a131d50);
+paused hash
+`0x8547e1a731c754b5b4c13eb2295e8dbbc95b6ad8927ec73b678900fffd44dc4d`
+→ settled sale
+`0xe1b2a357cec28e36e1481f3eda80223a244cb59567b08c1021613442237e75df`
+(preimage
+`0x812add1615a073b9361d99037003b4f3e7f754f370fe6f1988d4bca87ef626b5`,
+Success); 1% fee
+`0x45bb58a54542aeff5f6d26d6444914b8022a4dcb1335c12d574eca162b8fc647`
+(paid). Independently verified against LSP `list_channels`:
+merchant 1400 → 1405.93994, buyer 1393.994 → 1387.988, platform
+400.06 → 400.12. Exact. (Harness honesty note: a stuck duplicate
+harness process later overwrote this evidence file with its
+timeout record at 01:31 UTC; the green file was restored from git
+commit `f15c0e8` byte-for-byte, the same recovery as 11 Dec.)
+
+### 3. Clean-browser first screen (hosted URL, no saved profile)
+
+Fresh profile, no overrides (`scripts-clean-check.mjs`,
+`evidence/2026-12-12-clean-first-screen.png`): cross-origin
+isolated, zero console errors, four-step checklist with the named
+next step first, **Start shop node** reaches the Step-2 faucet
+guidance in ~8 seconds. A new merchant is moving in under a
+minute; the only external step is the free faucet, explained in
+plain words with a copyable address.
+
+### 4. Final-build local regression green
+
+After the polish commits deployed (live asset verified to contain
+the new strings; COOP/COEP present), the local regression reran
+green on the final build (`evidence/2026-12-12-final-regression.json`,
+13/13): paused
+`0x2e9bf5293960545749c6973a092fe2cf34ed3052d171a9758d9a61d8dad21f8a`
+→ sale
+`0xb73c7b0dd4d54474f42f0c007a9b6a56f03e3d8407159ee9474acf7c59a8136c`
+(preimage
+`0x2b1c3164421549db621c6f592ad83d688b1bf0a2c59b2a2760f39ca6cfbdc89e`);
+fee
+`0x799fda4392dce5db95758b4b150548e2af64f2c9d0b47d7709f5dd99142f35de`.
+LSP balances: merchant 1405.93994 → 1411.87988, buyer 1387.988 →
+1381.982, platform 400.12 → 400.18. Exact.
+
+### 5. Hosted rehearsal — fee TLC stuck in flight; fee handling fixed; rerun green
+
+First hosted rehearsal (`evidence/2026-12-12-hosted-rehearsal.json`):
+sale settled over the public WSS path
+(`0x355746736650fe5a8fa5a152174968584b8fc9fa163478a43b354dbfcdc4125d`),
+but the 1% fee payment
+(`0xb752ce575fefc2ec56ccd3ca6ff302c0d40381d5157a9ab36016df50e4db09a7`)
+stayed in flight past the 5-minute poll window and `payFee`
+recorded it as **failed** — wrong on two counts: an in-flight TLC
+is not a failed payment, and the dashboard offered the fee box
+again, inviting a double-pay. The stuck TLC later returned
+unsettled (merchant/platform balances prove no double charge).
+
+Fix (commits `fd69866`, `3b7dd26`): `payFee` records in-flight as
+**pending** (only a node-reported Failed marks failed); the
+dashboard poll resolves pending fees via `getPayment` and hides
+the fee box while a fee is settling; `payInvoice` re-ensures the
+hub connection before sending and periodically while in flight
+(the relay reconnects briefly every ~4.5 minutes). Harnesses now
+wait for the dashboard's paid flip, as a merchant would.
+
+Hosted rerun green (`evidence/2026-12-12-hosted-rehearsal-v2.json`,
+4/4 PASS): merchant channel
+`0x78b4f937363a1d4f30f1bbf49f61bfadc3620568a36a9709c515d9f0392cc2e1`
+(funding tx
+`0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe`,
+committed, cell live:
+https://pudge.explorer.nervos.org/transaction/0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe),
+buyer channel
+`0x626ea2bdda36a850a56dae9e1a0f6113801f92c1e1820cd68083565a13e57e62`
+(funding tx
+`0xc39d67e10be9d9ab941bfa4389a7fbf45b0cd8f62106894c00b3085588b4755e`,
+committed, cell live:
+https://pudge.explorer.nervos.org/transaction/0xc39d67e10be9d9ab941bfa4389a7fbf45b0cd8f62106894c00b3085588b4755e);
+sale
+`0x27c73cc3a5e3bc4a517032a8b5f33133025b070038055f3e141a7cac28671d43`
+(preimage
+`0xa6ed6b647f0d2cd5a7a94c0d8bf351f5b5776d36e47096a59cff7d9085960541`,
+Success); fee
+`0x29407209754e5f1fc4bbe4a171f17ac1ec7ea2c9269b55c39023b611774f43e0`
+(paid). LSP balances: merchant 1404 → 1407.95996, buyer 1395.996 →
+1391.992, platform 400.08 → 400.12. Exact, no pending TLCs.
+
+Final local regression on the fee-fix build also green
+(`evidence/2026-12-12-final-v2-regression.json`, 13/13): paused
+`0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0`
+→ sale
+`0xfa9fbbd7d1356e9b75c449b03ec86e1ab70a5588116f21a504b3b9d08b008348`
+(preimage
+`0x0296d250556b20e6d2fc6c7a73c8b35a5efe3ac0e526961c1afef570f57148b5`);
+fee
+`0x7bc46d706e2b4d47706ec3217e54fc3ea2e886e6697e84c9c49551feea159db5`
+(paid).
+
+### 6. Submission draft + 13–14 Dec materials
+
+`../SUBMISSION-DRAFT.md` matured: subtasks 3/11/13 sharpened
+against the sourced figures only (e-Conomy SEA 2025, World Bank
+Global Findex 2024 — no invented numbers), subtask 7 carries the
+stuck-channel fix, subtask 8 hosted hashes refreshed to the
+12 Dec rehearsal, links in subtask 10 repeated in 8 + 15, honest
+limitations in subtask 9 unchanged. Final texts 15–16 Dec.
+`docs/VIDEO-SCRIPT-HOSTED.md` (silent captioned merchant → buyer →
+fee flow on the public URL; today's hosted rehearsal was its dry
+run) and `docs/DEPLOY-FINAL-CHECKLIST.md` (frozen commit, lockfile
+SHA-256, manifest, Matthew package, pre-submit gate) prepared.
+Evidence manifest regenerated: 7 settled local sales + hosted
+sales including today's, with the failed-fee rehearsal kept and
+labelled by its verdict.
+
+Next: 13–14 Dec final deploy freeze + two-browser hosted
+rehearsal + hosted video re-record; 14 Dec Matthew frozen package
+sent + CKBoost final quest re-read live; 15–16 Dec final texts;
+submit 17 Dec (Mas's CKB wallet on CKBoost). Hard stop
+**19 Dec 07:59 WITA**.

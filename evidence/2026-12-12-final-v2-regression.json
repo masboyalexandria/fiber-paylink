@@ -1,0 +1,684 @@
+{
+  "run": "product-e2e 12 Dec 2026 final build regression after fee in-flight fix (LSP hub)",
+  "startedAt": "2026-12-12T01:41:29.275Z",
+  "hub": "PayLink LSP — local fnn v0.10.1 (pubkey 026e838f…bffc, auto-accept funding 2000 CKB)",
+  "steps": [
+    {
+      "step": "merchant node booted",
+      "at": "2026-12-12T01:41:49.052Z",
+      "ok": true,
+      "pubkey": "03bcb0561b8b134051831ad96fd70e90103af99ac5374768172d78a822359aab01",
+      "ckbAddress": "ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqww55plvkjj0ejrty3aygjgay57nxsgymcftmnad",
+      "ckbBalance": 89699.99993916
+    },
+    {
+      "step": "merchant channel ready",
+      "at": "2026-12-12T01:43:34.240Z",
+      "channel": {
+        "channel_id": "0xdb4d8735992e313254839a64cef0fd59ceed3b2cc77510c897f25d300cb0baad",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x0bd61e2e54eac350b510daae64fe8c74489c8f5593e8fc288cb872e59d9d210500000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x199c9a2923e7d2486c48b2fdb62b87762b52e4b4605c7efa350fd4fcbeb5aaec",
+        "created_at": "0x1a267ea721b",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "buyer channel ready",
+      "at": "2026-12-12T01:43:34.273Z",
+      "channel": {
+        "channel_id": "0x04748a61f740564b62231e4afa63d624b8694089a4ec804075bcea775caae0b9",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0xbb01f486457c1debaf5b019adc55c0224b4c9b7ae825a02f58ae27be96f4030c00000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x2098a67800",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x9502f9000",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0x285354a6bddbca7ed2b6d6a387d932226199f8e5cef42292c32fef25db459064",
+        "created_at": "0x1a267ea09d2",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    },
+    {
+      "step": "payment link created",
+      "at": "2026-12-12T01:43:37.295Z",
+      "link": {
+        "id": "a69ac68f",
+        "item": "Kelas Foto Produk HP",
+        "priceCkb": 6,
+        "invoice": "fibt6000000001pcqluqsptekgfw0pnm6vkk9nfyky82u8mu947d3dc69rajwx0cz8h3aa86m2hpqpy3j95sgq4wpjjlkfxrqm5z0zv8ved0xlf4m433hxlpvrrx28z7zl6cwag8wknkgc8fuqst0ehw9tgd0up4l0rlhqh5lj60gnfl2k082jjrjww6vxzk6dtme8rpt28auv0ce5y2hxtx9d4sgurpxqa3eplluzkfy28l7r4kz2uj9xd7v9hfx4qgm7adcaqx8wks69f3k25ry3xrmmk340tswa9jalv3q8dk7ra2hr5uwhlwpr7kjqy595qgkjaz9a8a4quweagh8kw5qxazj70r00j6qcpep4h4s",
+        "paymentHash": "0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0",
+        "status": "active",
+        "createdAt": "2026-12-12T01:43:34.299Z"
+      }
+    },
+    {
+      "step": "dashboard guidance + QR/share UI",
+      "at": "2026-12-12T01:43:38.100Z",
+      "getStarted": "Start selling in four stepsStart your shop node (runs in this tab)Get free testnet CKB from the faucetOpen your payment channel (a few minutes, once)Create a payment link and share itYour shop is live. Sales appear below automatically; settle the 1% fee on each paid link so your sales history stays complete.",
+      "wa": "https://wa.me/?text=Kelas%20Foto%20Produk%20HP%20%E2%80%94%206%20CKB%0APay%20instantly%20over%20Fiber%3A%20http%3A%2F%2Flocalhost%3A4173%2F%23%2Fpay%3Finvoice%3Dfibt6000000001pcqluqsptekgfw0pnm6vkk9nfyky82u8mu947d3dc69rajwx0cz8h3aa86m2hpqpy3j95sgq4wpjjlkfxrqm5z0zv8ved0xlf4m433hxlpvrrx28z7zl6cwag8wknkgc8fuqst0ehw9tgd0up4l0rlhqh5lj60gnfl2k082jjrjww6vxzk6dtme8rpt28auv0ce5y2hxtx9d4sgurpxqa3eplluzkfy28l7r4kz2uj9xd7v9hfx4qgm7adcaqx8wks69f3k25ry3xrmmk340tswa9jalv3q8dk7ra2hr5uwhlwpr7kjqy595qgkjaz9a8a4quweagh8kw5qxazj70r00j6qcpep4h4s%26item%3DKelas%2BFoto%2BProduk%2BHP%26amount%3D6%26merchant%3DMas%2BBoy%2BStore%26hash%3D0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0%26hub%3D026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc%26chan%3D0x0bd61e2e54eac350b510daae64fe8c74489c8f5593e8fc288cb872e59d9d210500000000",
+      "tg": "https://t.me/share/url?url=http%3A%2F%2Flocalhost%3A4173%2F%23%2Fpay%3Finvoice%3Dfibt6000000001pcqluqsptekgfw0pnm6vkk9nfyky82u8mu947d3dc69rajwx0cz8h3aa86m2hpqpy3j95sgq4wpjjlkfxrqm5z0zv8ved0xlf4m433hxlpvrrx28z7zl6cwag8wknkgc8fuqst0ehw9tgd0up4l0rlhqh5lj60gnfl2k082jjrjww6vxzk6dtme8rpt28auv0ce5y2hxtx9d4sgurpxqa3eplluzkfy28l7r4kz2uj9xd7v9hfx4qgm7adcaqx8wks69f3k25ry3xrmmk340tswa9jalv3q8dk7ra2hr5uwhlwpr7kjqy595qgkjaz9a8a4quweagh8kw5qxazj70r00j6qcpep4h4s%26item%3DKelas%2BFoto%2BProduk%2BHP%26amount%3D6%26merchant%3DMas%2BBoy%2BStore%26hash%3D0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0%26hub%3D026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc%26chan%3D0x0bd61e2e54eac350b510daae64fe8c74489c8f5593e8fc288cb872e59d9d210500000000&text=Kelas%20Foto%20Produk%20HP%20%E2%80%94%206%20CKB",
+      "qrSrc": "data:image/png;base64,iVBORw0K",
+      "qrAlt": "QR code for payment link: Kelas Foto Produk HP — 6 CKB"
+    },
+    {
+      "step": "link paused",
+      "at": "2026-12-12T01:43:41.744Z",
+      "invoiceStatusOnNode": "Cancelled"
+    },
+    {
+      "step": "paying a paused link fails",
+      "at": "2026-12-12T01:44:57.819Z",
+      "job": {
+        "done": true,
+        "ok": true,
+        "value": {
+          "payment_hash": "0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0",
+          "status": "Failed",
+          "created_at": "0x1a267ec99da",
+          "last_updated_at": "0x1a267ec9bce",
+          "failed_error": "InvoiceCancelled",
+          "fee": "0x0"
+        },
+        "error": null
+      },
+      "buyer": {
+        "phase": "failed",
+        "error": "This payment link was paused by the seller, so its invoice was cancelled. Ask the seller to resume the link, then pay the new link.",
+        "payment": {
+          "payment_hash": "0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0",
+          "status": "Failed",
+          "created_at": "0x1a267ec99da",
+          "last_updated_at": "0x1a267ec9bce",
+          "failed_error": "InvoiceCancelled",
+          "fee": "0x0"
+        },
+        "channels": [
+          {
+            "channel_id": "0x04748a61f740564b62231e4afa63d624b8694089a4ec804075bcea775caae0b9",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0xbb01f486457c1debaf5b019adc55c0224b4c9b7ae825a02f58ae27be96f4030c00000000",
+            "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+            "state": {
+              "state_name": "ChannelReady"
+            },
+            "local_balance": "0x2098a67800",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x9502f9000",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [
+              {
+                "id": "0x0",
+                "amount": "0x23cc6dc0",
+                "payment_hash": "0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0",
+                "expiry": "0x1a27df43fee",
+                "status": {
+                  "Outbound": "RemoveAckConfirmed"
+                }
+              }
+            ],
+            "latest_commitment_transaction_hash": "0x8d367b4c8ffc6fd83c3ff0a99eb8c9c6e254f5e016d6d03511925b8f5d83deba",
+            "created_at": "0x1a267ea09d2",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          },
+          {
+            "channel_id": "0xb66301e31bdcee2d60d4037f2d917655c49fde04a14935734716fea87ad77474",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0x98cc07c546ca2a619e934cd339d25d7ce7bc7eab0f754f652512452ae74421cd00000000",
+            "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+            "state": {
+              "state_name": "ChannelReady"
+            },
+            "local_balance": "0x202d412ec0",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x9bb94d940",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [],
+            "latest_commitment_transaction_hash": "0x6433bb3868f3d873cd1b07e6f74ae4498bfb7dacce4942babc9fc1ab8acfc760",
+            "created_at": "0x1a262a4e58f",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          },
+          {
+            "channel_id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a300000000",
+            "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+            "state": {
+              "state_name": "ShuttingDown",
+              "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+            },
+            "local_balance": "0x1e85a37160",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x2e4fe4f2a0",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [],
+            "latest_commitment_transaction_hash": "0x2b94fb9f9a425b26abdfba73d4ebb1c285cce92eb78e0e026f48d3914d913ccd",
+            "created_at": "0x1a25340c898",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          },
+          {
+            "channel_id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec300000000",
+            "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+            "state": {
+              "state_name": "ChannelReady"
+            },
+            "local_balance": "0x2098a67800",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x0",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [
+              {
+                "id": "0x1",
+                "amount": "0x23cc6dc0",
+                "payment_hash": "0x9db097bdef69788a616d24aa1109b671d81a96d9cc6f9cbf37a725261644ec7f",
+                "expiry": "0x1a29f4a04a2",
+                "status": {
+                  "Outbound": "RemoveAckConfirmed"
+                }
+              }
+            ],
+            "latest_commitment_transaction_hash": "0xb72525709f88210f4c6c687578a74050f6d6fe26d962783e1d48da61876b7fe4",
+            "created_at": "0x1a253355f8e",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          }
+        ]
+      }
+    },
+    {
+      "step": "link resumed with fresh invoice",
+      "at": "2026-12-12T01:45:00.952Z",
+      "link": {
+        "id": "a69ac68f",
+        "item": "Kelas Foto Produk HP",
+        "priceCkb": 6,
+        "invoice": "fibt6000000001pcqluqsptekgfw0pnm6vkshnqhmdam2ngccnzvzpejtgyx94az7vnk7t9a8s3ecpx734f3w4277xv2mqe2ur9z4mndpjrzfsyr6fgspxl5se9cwcj5gscnetc0qcfpzq54m632czrqpw86qdwjmu3hks2q9t0cg08u4z2k592e0fkaz68jspvap030yf6zkgwvawq8m90flkr0yvy8cmjezhg7ruzhuvk6zwrfwzvjc4muv5llq5dx8tpyklmmu2cteu8rwky0er5lrfc6gx808w2mxn60ad69g04u4mk5n8qp7mt9r0y5dqjpa5cfxsw4l334km5j6d6qvvetsqmtdt0sqcw3svj",
+        "paymentHash": "0xfa9fbbd7d1356e9b75c449b03ec86e1ab70a5588116f21a504b3b9d08b008348",
+        "status": "active",
+        "createdAt": "2026-12-12T01:43:34.299Z"
+      }
+    },
+    {
+      "step": "buyer product page leads with product + price + merchant",
+      "at": "2026-12-12T01:45:11.937Z",
+      "card": "Sold by Mas Boy StoreKelas Foto Produk HP6 CKBPay instantly over Fiber Network (CKB testnet). No card, no account, no app to install — this page is your wallet, and payment settles in seconds.Tap “Pay with Fiber” — your payment node starts in this tab.First time only: open a payment channel (a few minutes while it confirms on-chain; your CKB stays yours).Pay, then keep the receipt’s payment hash as your proof of payment.If a payment fails, nothing is charged. Paying the same link twice is blocked automatically. After paying, the seller delivers your purchase — send them the payment hash if the",
+      "wa": "https://wa.me/?text=Kelas%20Foto%20Produk%20HP%20%E2%80%94%206%20CKB%0APay%20instantly%20over%20Fiber%3A%20http%3A%2F%2Flocalhost%3A4173%2F%3Fautostart%3D1%26rpc%3Dhttp%253A%252F%252F127.0.0.1%253A19002%252F%26peer%3D%252Fip4%252F127.0.0.1%252Ftcp%252F8229%252Fws%252Fp2p%252FQmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC%26hub%3D026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc%23%2Fpay%3Finvoice%3Dfibt6000000001pcqluqsptekgfw0pnm6vkshnqhmdam2ngccnzvzpejtgyx94az7vnk7t9a8s3ecpx734f3w4277xv2mqe2ur9z4mndpjrzfsyr6fgspxl5se9cwcj5gscnetc0qcfpzq54m632czrqpw86qdwjmu3hks2q9t0cg08u4z2k592e0fkaz68jspvap030yf6zkgwvawq8m90flkr0yvy8cmjezhg7ruzhuvk6zwrfwzvjc4muv5llq5dx8tpyklmmu2cteu8rwky0er5lrfc6gx808w2mxn60ad69g04u4mk5n8qp7mt9r0y5dqjpa5cfxsw4l334km5j6d6qvvetsqmtdt0sqcw3svj%26item%3DKelas%2BFoto%2BProduk%2BHP%26amount%3D6%26merchant%3DMas%2BBoy%2BStore%26hash%3D0xfa9fbbd7d1356e9b75c449b03ec86e1ab70a5588116f21a504b3b9d08b008348%26hub%3D026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc%26chan%3D0x0bd61e2e54eac350b510daae64fe8c74489c8f5593e8fc288cb872e59d9d210500000000"
+    },
+    {
+      "step": "buyer payment settled",
+      "at": "2026-12-12T01:45:18.030Z",
+      "payment": {
+        "payment_hash": "0xfa9fbbd7d1356e9b75c449b03ec86e1ab70a5588116f21a504b3b9d08b008348",
+        "payment_preimage": "0x0296d250556b20e6d2fc6c7a73c8b35a5efe3ac0e526961c1afef570f57148b5",
+        "status": "Success",
+        "created_at": "0x1a267ecf470",
+        "last_updated_at": "0x1a267ecf62d",
+        "fee": "0x927c0"
+      }
+    },
+    {
+      "step": "merchant recorded sale",
+      "at": "2026-12-12T01:45:18.123Z",
+      "ok": true,
+      "link": {
+        "id": "a69ac68f",
+        "item": "Kelas Foto Produk HP",
+        "priceCkb": 6,
+        "invoice": "fibt6000000001pcqluqsptekgfw0pnm6vkshnqhmdam2ngccnzvzpejtgyx94az7vnk7t9a8s3ecpx734f3w4277xv2mqe2ur9z4mndpjrzfsyr6fgspxl5se9cwcj5gscnetc0qcfpzq54m632czrqpw86qdwjmu3hks2q9t0cg08u4z2k592e0fkaz68jspvap030yf6zkgwvawq8m90flkr0yvy8cmjezhg7ruzhuvk6zwrfwzvjc4muv5llq5dx8tpyklmmu2cteu8rwky0er5lrfc6gx808w2mxn60ad69g04u4mk5n8qp7mt9r0y5dqjpa5cfxsw4l334km5j6d6qvvetsqmtdt0sqcw3svj",
+        "paymentHash": "0xfa9fbbd7d1356e9b75c449b03ec86e1ab70a5588116f21a504b3b9d08b008348",
+        "status": "paid",
+        "createdAt": "2026-12-12T01:43:34.299Z",
+        "paidAt": "2026-12-12T01:45:17.033Z",
+        "feeStatus": "pending"
+      },
+      "channels": [
+        {
+          "channel_id": "0xdb4d8735992e313254839a64cef0fd59ceed3b2cc77510c897f25d300cb0baad",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x0bd61e2e54eac350b510daae64fe8c74489c8f5593e8fc288cb872e59d9d210500000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20bc69be00",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x92c6c4a00",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x2093ca08bfb7052fe1efad7d7422e11a80d1ed165fb2dd64caf1dc2c4a219cb8",
+          "created_at": "0x1a267ea721b",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0x91301c315cd7142cf0343661e0951c499d80d143a496807e45cd0f71ec88a8a7",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x8a6c3bc68340f4aac36c3aaf1d62c18418b74794498c3c0a32ac0fcc8a131d5000000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x20df75ba20",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x909604de0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x518fc06c91e49e12190ce5ffd932ae6db961a800cdb40c74f2fb5037f63ee2d6",
+          "created_at": "0x1a267d28410",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0x9d80dd4806a4b090501f768b7ba827c7d714ebe5fcce8952bb60cb7ffbe599ea",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0xbb328e8fb9414ee38d7abd205c583508d2ff41ce35d9e99ded030745a0c6f6b300000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ShuttingDown",
+            "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+          },
+          "local_balance": "0x20bc0e1910",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x92cc7eef0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x679c960ac58d5292e936d18871cf53a0c7959766331c1ef0d589a6f8256e3664",
+          "created_at": "0x1a262a5e4a8",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ShuttingDown",
+            "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+          },
+          "local_balance": "0x22a5d24d18",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x2a2fb616e8",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x92ca09aed17e0d82b44dd217853779cc73c5fa94d628a0dd58ef3697f7307680",
+          "created_at": "0x1a2533bc79d",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+          "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x2098a67800",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+          "created_at": "0x1a253355ef2",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        }
+      ]
+    },
+    {
+      "step": "fee invoice created",
+      "at": "2026-12-12T01:47:09.207Z",
+      "feeLink": {
+        "id": "7bc46d70",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.06,
+        "invoice": "fibt60000001pcv7vx0fwe2gfw0pmm6vkshdafnp5ve5n8prrvpr2hx6a36nugh7nwzcq94tnwuyvac09ckycvth55my7e78mlnxlql52ecwesvplugt3c39c3m2wy5nafn50run9kq9hvepg4fw323h54uluneqn74vkfvkq9dt25jsw0vclguh2gyj6rzyw6du9eudnr5uly4j73hg3d26t3ppfq52wzk6td55e5m0p8zhe9ggjy3f8pxgvneka5wcgsqfmk7j7z3ahvztk2syptz8n0d2faesguc088qxfqpnk9dy4tsz56z6ndhj0xetrlw5xsmkqngzn0rt38h685tuepkkfwg4wwm53eqycgq5fdhe0",
+        "paymentHash": "0x7bc46d706e2b4d47706ec3217e54fc3ea2e886e6697e84c9c49551feea159db5",
+        "status": "active",
+        "createdAt": "2026-12-12T01:47:06.212Z"
+      }
+    },
+    {
+      "step": "platform fee settled",
+      "at": "2026-12-12T01:51:15.485Z",
+      "ok": true,
+      "link": {
+        "id": "7bc46d70",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.06,
+        "invoice": "fibt60000001pcv7vx0fwe2gfw0pmm6vkshdafnp5ve5n8prrvpr2hx6a36nugh7nwzcq94tnwuyvac09ckycvth55my7e78mlnxlql52ecwesvplugt3c39c3m2wy5nafn50run9kq9hvepg4fw323h54uluneqn74vkfvkq9dt25jsw0vclguh2gyj6rzyw6du9eudnr5uly4j73hg3d26t3ppfq52wzk6td55e5m0p8zhe9ggjy3f8pxgvneka5wcgsqfmk7j7z3ahvztk2syptz8n0d2faesguc088qxfqpnk9dy4tsz56z6ndhj0xetrlw5xsmkqngzn0rt38h685tuepkkfwg4wwm53eqycgq5fdhe0",
+        "paymentHash": "0x7bc46d706e2b4d47706ec3217e54fc3ea2e886e6697e84c9c49551feea159db5",
+        "status": "paid",
+        "createdAt": "2026-12-12T01:47:06.212Z",
+        "paidAt": "2026-12-12T01:51:12.930Z",
+        "feeStatus": "pending"
+      },
+      "channels": [
+        {
+          "channel_id": "0x594cda6c5d8fff4b52d607e1fb9f4fd860ca1e5ec8a7038e9eda89b2949c1629",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x6f563251d3ae1607ed280e3fd74322e99e8caa4595fcaecede4dbcb6dc650ab000000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ChannelReady"
+          },
+          "local_balance": "0x9508b1d80",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x94fd40280",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x038b38958c04bfb212d0fb4ac36953a496ba1f626fcb7e3fd3335c3e4ddea4cb",
+          "created_at": "0x1a267ed7261",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0x0a00ff4eaf8b1ad35e72360896e3ab1f3a4d3878434ae4b2316838c34646d638",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0xfe1bf6e3658a6633763f4e20a0b3f9962c04c6351296bec9eb0a983aac762c4900000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ShuttingDown",
+            "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+          },
+          "local_balance": "0x951423880",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x94f1ce780",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0xcbe3f5d270a2b1e901a68e7b28b735dba351f4da2ff95243a1533411e4c9092e",
+          "created_at": "0x1a262a84a81",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        },
+        {
+          "channel_id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+          "is_public": true,
+          "is_acceptor": false,
+          "is_one_way": false,
+          "channel_outpoint": "0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f00000000",
+          "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+          "state": {
+            "state_name": "ShuttingDown",
+            "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+          },
+          "local_balance": "0x9557d9840",
+          "offered_tlc_balance": "0x0",
+          "remote_balance": "0x2c3793e3c0",
+          "received_tlc_balance": "0x0",
+          "pending_tlcs": [],
+          "latest_commitment_transaction_hash": "0x2e3600e3d3c828af6a6f0a604f99839b9bb5cf531dbc9c209b98a64fa42834e4",
+          "created_at": "0x1a253463fb1",
+          "enabled": true,
+          "tlc_expiry_delta": "0xdbba00",
+          "tlc_fee_proportional_millionths": "0x3e8"
+        }
+      ]
+    },
+    {
+      "step": "over-balance link created",
+      "at": "2026-12-12T01:51:19.136Z",
+      "link": {
+        "id": "d9aa901d",
+        "item": "Paket Konsultasi Premium",
+        "priceCkb": 5000,
+        "invoice": "fibt5000000000001pcsaug0p0exgfw0pnm6vke9gtv4h0ev5qs947vpeunu225zysvnqpxk4pats9y7mpvcyvwu3m9w8q5409rehxvthx5r6nx4acwfw4ef7k5ddwprzt7kllgkw0ute3z4e306z8wtju9jc7dm2adsvyy4ez4nvkt5p53r7sfmj8ft78y95txcuq0q7tdgzerzc7q77ud73cfqe0qllmy8knxltwakdqaetd69r8jydn9ey267f25kqmmnmqwcgqmnwl2pc6795ezj07vzxm594uygzz2vfv3f0rnffzvndrzzvldrurfxetvmnyfgpu9fnqsldj8udumrnkat9xujphc4ka9gnn2zmwyyqp9yxjw6",
+        "paymentHash": "0xd9aa901d072e29eff59e5a1aefb55a9a49e369536b27e27dfc99426a5d32aa15",
+        "status": "active",
+        "createdAt": "2026-12-12T01:51:16.134Z"
+      }
+    },
+    {
+      "step": "over-balance payment refused pre-flight",
+      "at": "2026-12-12T01:51:22.284Z",
+      "job": {
+        "done": true,
+        "ok": false,
+        "value": null,
+        "error": "Your channel holds 1,393.994 CKB, but this payment needs 5000 CKB (plus a small routing fee). Top up the channel and try again — nothing was charged."
+      },
+      "buyer": {
+        "phase": "failed",
+        "error": "Your channel holds 1,393.994 CKB, but this payment needs 5000 CKB (plus a small routing fee). Top up the channel and try again — nothing was charged.",
+        "channels": [
+          {
+            "channel_id": "0x04748a61f740564b62231e4afa63d624b8694089a4ec804075bcea775caae0b9",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0xbb01f486457c1debaf5b019adc55c0224b4c9b7ae825a02f58ae27be96f4030c00000000",
+            "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+            "state": {
+              "state_name": "ChannelReady"
+            },
+            "local_balance": "0x2074da0a40",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x973fbfdc0",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [],
+            "latest_commitment_transaction_hash": "0xa9dd89db2dda643f3ff44a0f4635bca66b3f192b37810e0ff9070aa8f9b0e4b5",
+            "created_at": "0x1a267ea09d2",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          },
+          {
+            "channel_id": "0xb66301e31bdcee2d60d4037f2d917655c49fde04a14935734716fea87ad77474",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0x98cc07c546ca2a619e934cd339d25d7ce7bc7eab0f754f652512452ae74421cd00000000",
+            "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+            "state": {
+              "state_name": "ShuttingDown",
+              "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+            },
+            "local_balance": "0x202d412ec0",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x9bb94d940",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [],
+            "latest_commitment_transaction_hash": "0x6433bb3868f3d873cd1b07e6f74ae4498bfb7dacce4942babc9fc1ab8acfc760",
+            "created_at": "0x1a262a4e58f",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          },
+          {
+            "channel_id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a300000000",
+            "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+            "state": {
+              "state_name": "ShuttingDown",
+              "state_flags": "WAITING_COMMITMENT_CONFIRMATION"
+            },
+            "local_balance": "0x1e85a37160",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x2e4fe4f2a0",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [],
+            "latest_commitment_transaction_hash": "0x2b94fb9f9a425b26abdfba73d4ebb1c285cce92eb78e0e026f48d3914d913ccd",
+            "created_at": "0x1a25340c898",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          },
+          {
+            "channel_id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+            "is_public": true,
+            "is_acceptor": false,
+            "is_one_way": false,
+            "channel_outpoint": "0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec300000000",
+            "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+            "state": {
+              "state_name": "ChannelReady"
+            },
+            "local_balance": "0x2098a67800",
+            "offered_tlc_balance": "0x0",
+            "remote_balance": "0x0",
+            "received_tlc_balance": "0x0",
+            "pending_tlcs": [
+              {
+                "id": "0x1",
+                "amount": "0x23cc6dc0",
+                "payment_hash": "0x9db097bdef69788a616d24aa1109b671d81a96d9cc6f9cbf37a725261644ec7f",
+                "expiry": "0x1a29f4a04a2",
+                "status": {
+                  "Outbound": "RemoveAckConfirmed"
+                }
+              }
+            ],
+            "latest_commitment_transaction_hash": "0xb72525709f88210f4c6c687578a74050f6d6fe26d962783e1d48da61876b7fe4",
+            "created_at": "0x1a253355f8e",
+            "enabled": true,
+            "tlc_expiry_delta": "0xdbba00",
+            "tlc_fee_proportional_millionths": "0x3e8"
+          }
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    "evidence/2026-12-12-final-v2-merchant-qr-share.png",
+    "evidence/2026-12-12-final-v2-merchant-paused-link.png",
+    "evidence/2026-12-12-final-v2-buyer-paused-link-error.png",
+    "evidence/2026-12-12-final-v2-buyer-product-mobile.png",
+    "evidence/2026-12-12-final-v2-buyer-receipt-mobile.png",
+    "evidence/2026-12-12-final-v2-merchant-sale-fee-pending.png",
+    "evidence/2026-12-12-final-v2-merchant-fee-paid.png",
+    "evidence/2026-12-12-final-v2-buyer-insufficient-balance.png"
+  ],
+  "assertions": [
+    {
+      "name": "dashboard names the merchant next steps",
+      "ok": true,
+      "detail": "Start selling in four stepsStart your shop node (runs in this tab)Get free testnet CKB from the faucetOpen your payment channel (a few minutes, once)Create a pa"
+    },
+    {
+      "name": "WhatsApp + Telegram share links carry the payment link",
+      "ok": true,
+      "detail": "wa=https://wa.me/?text=Kelas%20Foto%20Produk%20HP%20%E2%80%94%206%20CKB%0APay%20ins tg=https://t.me/share/url?url=http%3A%2F%2Flocalhost%3A4173%2F%23%2Fpay%3Finvoice%3"
+    },
+    {
+      "name": "QR code renders locally for the payment link",
+      "ok": true,
+      "detail": "qr src=data:image/png;base64,iVBORw0K alt=QR code for payment link: Kelas Foto Produk HP — 6 CKB"
+    },
+    {
+      "name": "pause cancels the invoice on the merchant node",
+      "ok": true,
+      "detail": "getInvoice -> Cancelled"
+    },
+    {
+      "name": "paused-link payment does not succeed",
+      "ok": true,
+      "detail": "phase=failed"
+    },
+    {
+      "name": "no CKB moved for the paused-link attempt",
+      "ok": true,
+      "detail": "buyer channel 1400 -> 1400 CKB"
+    },
+    {
+      "name": "resume issues a new invoice",
+      "ok": true,
+      "detail": "0xa69ac68f45daad7e… -> 0xfa9fbbd7d1356e9b…"
+    },
+    {
+      "name": "buyer page leads with merchant, product and price",
+      "ok": true,
+      "detail": "Sold by Mas Boy StoreKelas Foto Produk HP6 CKBPay instantly over Fiber Network (CKB testnet). No card, no account, no app to install — this page is your wallet, and payment settles in seconds.Tap “Pay"
+    },
+    {
+      "name": "buyer page explains steps and no-charge failures",
+      "ok": true,
+      "detail": "Sold by Mas Boy StoreKelas Foto Produk HP6 CKBPay instantly over Fiber Network (CKB testnet). No card, no account, no app to install — this page is your wallet, and payment settles in seconds.Tap “Pay"
+    },
+    {
+      "name": "resumed-link payment succeeds",
+      "ok": true,
+      "detail": "status=Success"
+    },
+    {
+      "name": "merchant link records fee paid",
+      "ok": true,
+      "detail": "feeStatus=paid, fee hash 0x7bc46d706e2b4d47706ec3217e54fc3ea2e886e6697e84c9c49551feea159db5"
+    },
+    {
+      "name": "insufficient-balance message names both amounts",
+      "ok": true,
+      "detail": "Your channel holds 1,393.994 CKB, but this payment needs 5000 CKB (plus a small routing fee). Top up the channel and try again — nothing was charged."
+    },
+    {
+      "name": "no CKB moved for the over-balance attempt",
+      "ok": true,
+      "detail": "buyer channel balance unchanged"
+    }
+  ],
+  "finishedAt": "2026-12-12T01:51:25.387Z",
+  "verdict": "PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders, QR/share + new-merchant guidance verified in UI"
+}

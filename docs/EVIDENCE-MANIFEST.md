@@ -1,6 +1,6 @@
 # Fiber PayLink — evidence manifest
 
-Generated 2026-12-11T01:23:03.904Z by `scripts-evidence-manifest.mjs` from the
+Generated 2026-12-12T01:51:49.808Z by `scripts-evidence-manifest.mjs` from the
 machine-readable files in `evidence/`. Every identifier below is copied
 programmatically from those files. Funding transactions are checkable on
 the Pudge explorer; settlement is cross-checked against the LSP's
@@ -70,6 +70,45 @@ reconciliations).
 - Fee (1% = 0.06 CKB) payment hash: `0x72af5b16397359d83c574fdb70aad08ffd402fde25ced35089b7b026412f2acc` (status paid)
 - Assertions: 13/13 PASS
 
+### Kelas Foto Produk HP — 6 CKB (evidence/2026-12-12-final-regression.json)
+
+- Run: product-e2e 12 Dec 2026 final-build regression (LSP hub)
+- Verdict: PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders, QR/share + new-merchant guidance verified in UI
+- Link id: `2e9bf529`
+- Paused invoice payment hash: `0x2e9bf5293960545749c6973a092fe2cf34ed3052d171a9758d9a61d8dad21f8a`
+- Settled invoice payment hash: `0xb73c7b0dd4d54474f42f0c007a9b6a56f03e3d8407159ee9474acf7c59a8136c`
+- Sale payment hash: `0xb73c7b0dd4d54474f42f0c007a9b6a56f03e3d8407159ee9474acf7c59a8136c`
+- Sale preimage: `0x2b1c3164421549db621c6f592ad83d688b1bf0a2c59b2a2760f39ca6cfbdc89e`
+- Sale status: Success
+- Fee (1% = 0.06 CKB) payment hash: `0x799fda4392dce5db95758b4b150548e2af64f2c9d0b47d7709f5dd99142f35de` (status paid)
+- Assertions: 13/13 PASS
+
+### Kelas Foto Produk HP — 6 CKB (evidence/2026-12-12-final-v2-regression.json)
+
+- Run: product-e2e 12 Dec 2026 final build regression after fee in-flight fix (LSP hub)
+- Verdict: PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders, QR/share + new-merchant guidance verified in UI
+- Link id: `a69ac68f`
+- Paused invoice payment hash: `0xa69ac68f45daad7ef50b4f71683ba5e9e40cac36df37836af5893f806c9044d0`
+- Settled invoice payment hash: `0xfa9fbbd7d1356e9b75c449b03ec86e1ab70a5588116f21a504b3b9d08b008348`
+- Sale payment hash: `0xfa9fbbd7d1356e9b75c449b03ec86e1ab70a5588116f21a504b3b9d08b008348`
+- Sale preimage: `0x0296d250556b20e6d2fc6c7a73c8b35a5efe3ac0e526961c1afef570f57148b5`
+- Sale status: Success
+- Fee (1% = 0.06 CKB) payment hash: `0x7bc46d706e2b4d47706ec3217e54fc3ea2e886e6697e84c9c49551feea159db5` (status paid)
+- Assertions: 13/13 PASS
+
+### Kelas Foto Produk HP — 6 CKB (evidence/2026-12-12-regression.json)
+
+- Run: product-e2e 12 Dec 2026 regression after stuck-channel fix (LSP hub)
+- Verdict: PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders, QR/share + new-merchant guidance verified in UI
+- Link id: `8547e1a7`
+- Paused invoice payment hash: `0x8547e1a731c754b5b4c13eb2295e8dbbc95b6ad8927ec73b678900fffd44dc4d`
+- Settled invoice payment hash: `0xe1b2a357cec28e36e1481f3eda80223a244cb59567b08c1021613442237e75df`
+- Sale payment hash: `0xe1b2a357cec28e36e1481f3eda80223a244cb59567b08c1021613442237e75df`
+- Sale preimage: `0x812add1615a073b9361d99037003b4f3e7f754f370fe6f1988d4bca87ef626b5`
+- Sale status: Success
+- Fee (1% = 0.06 CKB) payment hash: `0x45bb58a54542aeff5f6d26d6444914b8022a4dcb1335c12d574eca162b8fc647` (status paid)
+- Assertions: 13/13 PASS
+
 ## Hosted judge-path sales (public URL → public LSP WSS → settlement)
 
 ### Sesi Konsultasi Toko Online — 4 CKB (evidence/2026-12-10-hosted-rehearsal.json)
@@ -101,6 +140,36 @@ reconciliations).
 - Sale status: Success
 - Fee (1% = 0.04 CKB) payment hash: `0x44cd5963c14fee8576798b597ea43eaf7a2b068d48d3d79df96ea4b7bf3d9f0a`
 - Assertions: 4/4 PASS
+
+### Sesi Konsultasi Toko Online — 4 CKB (evidence/2026-12-12-hosted-rehearsal-v2.json)
+
+- Run: hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)
+- Base URL: https://fiber-paylink.vercel.app
+- Verdict: HOSTED PROVEN: judge path settles on the public URL — sale + 1% fee over LSP public WSS, public CKB RPC, cross-origin isolated
+- merchant channel `0x78b4f937363a1d4f30f1bbf49f61bfadc3620568a36a9709c515d9f0392cc2e1` — funding tx [0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe](https://pudge.explorer.nervos.org/transaction/0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe)
+- buyer channel `0x626ea2bdda36a850a56dae9e1a0f6113801f92c1e1820cd68083565a13e57e62` — funding tx [0xc39d67e10be9d9ab941bfa4389a7fbf45b0cd8f62106894c00b3085588b4755e](https://pudge.explorer.nervos.org/transaction/0xc39d67e10be9d9ab941bfa4389a7fbf45b0cd8f62106894c00b3085588b4755e)
+- Link id: `27c73cc3`
+- Settled invoice payment hash: `0x27c73cc3a5e3bc4a517032a8b5f33133025b070038055f3e141a7cac28671d43`
+- Sale payment hash: `0x27c73cc3a5e3bc4a517032a8b5f33133025b070038055f3e141a7cac28671d43`
+- Sale preimage: `0xa6ed6b647f0d2cd5a7a94c0d8bf351f5b5776d36e47096a59cff7d9085960541`
+- Sale status: Success
+- Fee (1% = 0.04 CKB) payment hash: `0x29407209754e5f1fc4bbe4a171f17ac1ec7ea2c9269b55c39023b611774f43e0`
+- Assertions: 4/4 PASS
+
+### Sesi Konsultasi Toko Online — 4 CKB (evidence/2026-12-12-hosted-rehearsal.json)
+
+- Run: hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)
+- Base URL: https://fiber-paylink.vercel.app
+- Verdict: FAILED: Assertion failed: hosted merchant link records fee paid — feeStatus=failed, fee hash 0xb752ce575fefc2ec56ccd3ca6ff302c0d40381d5157a9ab36016df50e4db09a7
+- merchant channel `0x78b4f937363a1d4f30f1bbf49f61bfadc3620568a36a9709c515d9f0392cc2e1` — funding tx [0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe](https://pudge.explorer.nervos.org/transaction/0xc8a012fb937516eb795a41904100e5d6317b5e12c85eb70d3af64cde7841cefe)
+- buyer channel `0x626ea2bdda36a850a56dae9e1a0f6113801f92c1e1820cd68083565a13e57e62` — funding tx [0xc39d67e10be9d9ab941bfa4389a7fbf45b0cd8f62106894c00b3085588b4755e](https://pudge.explorer.nervos.org/transaction/0xc39d67e10be9d9ab941bfa4389a7fbf45b0cd8f62106894c00b3085588b4755e)
+- Link id: `35574673`
+- Settled invoice payment hash: `0x355746736650fe5a8fa5a152174968584b8fc9fa163478a43b354dbfcdc4125d`
+- Sale payment hash: `0x355746736650fe5a8fa5a152174968584b8fc9fa163478a43b354dbfcdc4125d`
+- Sale preimage: `0x052bdcb2ca1389498c25ca53f07006804550652ca43508e022692f4aec3dc30c`
+- Sale status: Success
+- Fee (1% = 0.04 CKB) payment hash: `0xb752ce575fefc2ec56ccd3ca6ff302c0d40381d5157a9ab36016df50e4db09a7`
+- Assertions: 3/4 PASS
 
 ## How to verify independently
 

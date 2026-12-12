@@ -446,7 +446,9 @@ export async function getPaymentStatus(
   node: RunningNode,
   paymentHash: string,
 ): Promise<string> {
-  const payment = await node.fiber.getPayment({ payment_hash: paymentHash })
+  const payment = await node.fiber.getPayment({
+    payment_hash: paymentHash as `0x${string}`,
+  })
   return payment.status
 }
 

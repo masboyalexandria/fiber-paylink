@@ -1,0 +1,11 @@
+{
+  "run": "demo video recording 13 Dec 2026 (hosted public URL, LSP hub, real UI clicks)",
+  "base": "https://fiber-paylink.vercel.app",
+  "startedAt": "2026-12-13T02:13:46.184Z",
+  "product": "Sesi Mentoring Bisnis Online",
+  "priceCkb": 8,
+  "feeCkb": 0.08,
+  "segments": [],
+  "finishedAt": "2026-12-13T02:13:48.474Z",
+  "verdict": "FAILED: net::ERR_PROXY_CONNECTION_FAILED at https://fiber-paylink.vercel.app/?autostart=1&"
+}

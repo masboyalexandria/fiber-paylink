@@ -13,7 +13,8 @@ const BASE = process.env.PAYLINK_BASE ?? "http://localhost:4173";
 const RPC = "http://127.0.0.1:19002/";
 const PEER = "/ip4/127.0.0.1/tcp/8229/ws/p2p/QmSoMVNCeUUVGbV4ExcweFJbsE8NfZo265FtDNNFFW1YFC";
 const HUB = "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc";
-const OVERRIDES = `rpc=${encodeURIComponent(RPC)}&peer=${encodeURIComponent(PEER)}&hub=${HUB}`;
+const HOSTED = !BASE.includes("localhost");
+const OVERRIDES = HOSTED ? "" : `rpc=${encodeURIComponent(RPC)}&peer=${encodeURIComponent(PEER)}&hub=${HUB}`;
 const FRAMES_ROOT = "/tmp/paylink-video-frames";
 const PRODUCT = "Sesi Mentoring Bisnis Online";
 const PRICE = 8;
@@ -24,7 +25,7 @@ const identities = JSON.parse(
 ).identities;
 
 const evidence = {
-  run: "demo video recording 8 Dec 2026 (LSP hub, real UI clicks)",
+  run: `demo video recording 13 Dec 2026 (${HOSTED ? "hosted public URL" : "local"}, LSP hub, real UI clicks)`, base: BASE,
   startedAt: new Date().toISOString(),
   product: PRODUCT,
   priceCkb: PRICE,
@@ -40,8 +41,8 @@ async function newSeededPage(identity) {
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: true,
-    userDataDir: `.e2e-profiles/${identity}`,
-    args: ["--no-sandbox", "--disable-dev-shm-usage", "--window-size=1280,800"],
+    userDataDir: `.e2e-profiles/${HOSTED ? "hosted-" : ""}${identity}`,
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--window-size=1280,800", ...(HOSTED ? ["--proxy-server=http://127.0.0.1:18080", "--ignore-certificate-errors"] : [])],
   });
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1.25 });
@@ -240,6 +241,8 @@ try {
   await platform.page.goto(`${BASE}/?autostart=1&identity=platform&${OVERRIDES}`, { waitUntil: "networkidle2", timeout: 120000 });
 
   for (const [name, ctx] of [["seller", seller], ["buyer", buyer], ["platform", platform]]) {
+    await waitFor(ctx.page, () => window.__paylink?.phase === "running" ? { ok: true } : { ok: false, phase: window.__paylink?.phase }, 300000, `${name} node running`);
+    await ctx.page.evaluate((funding) => { window.__chanJob = window.__paylink.actions.openChannel(funding).then(() => "ready").catch((e) => String(e?.message ?? e)); }, name === "platform" ? 500 : 1500);
     const boot = await waitFor(
       ctx.page,
       () => {
@@ -393,7 +396,7 @@ try {
   // endpoints; locally we add the relay/LSP endpoint overrides in the
   // search part (same invoice, same link — routing plumbing only).
   const hashPart = uiPayUrl.slice(uiPayUrl.indexOf("#"));
-  const payUrl = `${BASE}/?autostart=1&${OVERRIDES}${hashPart}`;
+  const payUrl = HOSTED ? `${BASE}/#/pay?autostart=1&${hashPart.slice(hashPart.indexOf("?") + 1)}` : `${BASE}/?autostart=1&${OVERRIDES}${hashPart}`;
   log(`pay URL: ${payUrl.slice(0, 160)}…`);
   const linkMeta = await seller.page.evaluate((product) => {
     const l = window.__paylink.links.find((x) => x.item === product);
@@ -410,6 +413,8 @@ try {
 
   // ---- Segment 2: buyer pays ------------------------------------------------
   await buyer.page.goto(payUrl, { waitUntil: "networkidle2", timeout: 120000 });
+  await waitFor(buyer.page, () => window.__paylinkPay?.phase ? { ok: true } : { ok: false }, 300000, "buyer pay node phase");
+  await buyer.page.evaluate(() => { window.__chanJob = window.__paylinkPay.actions.openChannel(1500).then(() => "ready").catch((e) => String(e?.message ?? e)); });
   await waitFor(
     buyer.page,
     () => {

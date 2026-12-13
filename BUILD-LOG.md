@@ -996,3 +996,37 @@ rehearsal + hosted video re-record; 14 Dec Matthew frozen package
 sent + CKBoost final quest re-read live; 15–16 Dec final texts;
 submit 17 Dec (Mas's CKB wallet on CKBoost). Hard stop
 **19 Dec 07:59 WITA**.
+
+## 13 Dec 2026 — frozen deploy + hosted video + Matthew package prep
+
+Mas approved running/building/committing the repo contents
+(13 Dec 10:12 WITA), unblocking the freeze/video/package work.
+
+- Stack verified: relay `/health` ok; systemd units `fiber-fnn`,
+  `fiber-relay-agent`, `fiber-rpc-relay` active; guard enabled.
+- Local regression green (`evidence/2026-12-13-regression.json`):
+  sale `0x31354356214a61d4b829df558f45a1e0d620cb2befac0682c90d005e24d6ce1c`,
+  fee `0xfdc2b2dfdbe832e3c3b919674fba56df7ac23f7822be6aaa240d133fcfb89c34`.
+- Hosted two-browser rehearsal green on the public URL
+  (`evidence/2026-12-13-hosted-rehearsal.json`, 4/4): sale
+  `0x29567dbe896e45a6ef535963a77bcaac96e5360391eaca7788b41318324d3349`,
+  fee `0xa242b8cf7cac6cd1efc4cb8705d71e616dc8d8f7eef157d802397ff8f822a6e5`.
+- Hosted demo video re-recorded at https://fiber-paylink.vercel.app
+  (silent, captioned, merchant → buyer → 1% fee, 120.9s):
+  sale `0x6b9fd20fa3e974a5c96198dde70d5ccd035a143d21a75f9be7dcac8d88462746`
+  (Success, preimage
+  `0x6afb2f6c6019d4ad4ccf910444f70f65ba19f115bdf9cedc9f7a821a047a9f90`),
+  fee `0xa290e6896d0662848489cd1d37a46dc50eb3aaedd79545df5c3e5706c7936dd4`
+  (paid). Evidence `demo/video-evidence.json`; discarded/failed
+  takes kept as `demo/video-evidence-hosted-failed*-2026-12-13.json`
+  and the 8 Dec take as `demo/video-evidence-2026-12-08.json`.
+  Recorder fixes: hosted mode (no local endpoint overrides, VM
+  proxy args, `hosted-*` profiles, autostart pay URL, explicit
+  `openChannel` ensure before recording).
+- Evidence manifest regenerated (`node scripts-evidence-manifest.mjs`):
+  8 settled sales, 4 channels, including the 13 Dec regression.
+- Node v24.22.1; `package-lock.json` SHA-256
+  `9255026bfa80e7aaff0f2c56257fbfe8c562850d65031ecdd6d4a307dc7a5b26`.
+- Freeze commit: recorded in `docs/DEPLOY-FINAL-CHECKLIST.md` and
+  `docs/MATTHEW-PACKAGE.md` in the follow-up docs commit. After the
+  freeze only critical fixes, each with regression + rehearsal rerun.

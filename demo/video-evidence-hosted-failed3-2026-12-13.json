@@ -1,0 +1,11 @@
+{
+  "run": "demo video recording 13 Dec 2026 (hosted public URL, LSP hub, real UI clicks)",
+  "base": "https://fiber-paylink.vercel.app",
+  "startedAt": "2026-12-13T02:14:03.684Z",
+  "product": "Sesi Mentoring Bisnis Online",
+  "priceCkb": 8,
+  "feeCkb": 0.08,
+  "segments": [],
+  "finishedAt": "2026-12-13T02:24:32.476Z",
+  "verdict": "FAILED: Timeout waiting for seller boot + channel ready: {\"ok\":false,\"phase\":\"running\",\"error\":null}"
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T01:51:49.808Z",
+  "generatedAt": "2026-12-13T02:54:43.093Z",
   "network": "CKB testnet (Pudge)",
   "lsp": {
     "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
@@ -558,6 +558,85 @@
           "ok": true
         }
       ]
+    },
+    {
+      "evidenceFile": "evidence/2026-12-13-regression.json",
+      "run": "product-e2e 13 Dec 2026 regression (LSP hub)",
+      "verdict": "PRODUCT PROVEN: pause blocks payment (invoice Cancelled, no funds moved), resume + sale + 1% fee settle, insufficient balance refused in plain words, mobile buyer flow renders, QR/share + new-merchant guidance verified in UI",
+      "link": {
+        "id": "ce317d46",
+        "item": "Kelas Foto Produk HP",
+        "priceCkb": 6,
+        "pausedInvoicePaymentHash": "0xce317d46c73851c2e791c533422c324630eaec6297531ff89c8320e2c8c9c266",
+        "settledInvoicePaymentHash": "0x31354356214a61d4b829df558f45a1e0d620cb2befac0682c90d005e24d6ce1c",
+        "settledInvoice": "fibt6000000001pcqluqsptekgfw0pnm6vkvummu8mgnstsntrzvy3ff36gvwcc7f99dnq2wuau5c942m0eqxd2vlccelpgyrxpeuh4dfe24pkyjd7nt5hrwv2zzhgfgqdsj8pn5axnnt72u0d6ar8kvfgz0wehwa0aa2qrlw4a64xat45acun0al6z6pmu92rj2pj9gkrzeqwzuqejwvl2wjv523gqh7uxjylmah3s8fr8a9c38e832z85vgjjc0qqrw55xstkj39ncfmqp0t3wvp8nxsd5esnd6levgf77ljrp2ntw5vnz8zaq4fkywv3x3mszhsx8g0eykv7253pxs7xaa3dcazcnynpevcp9y5n4j"
+      },
+      "sale": {
+        "paymentHash": "0x31354356214a61d4b829df558f45a1e0d620cb2befac0682c90d005e24d6ce1c",
+        "preimage": "0xe76c7262230039b44a8d718b0b9511a51feaff7ee493c934c3bd7fe1a738b830",
+        "status": "Success",
+        "routingFeeShannon": "0x927c0"
+      },
+      "fee": {
+        "paymentHash": "0xfdc2b2dfdbe832e3c3b919674fba56df7ac23f7822be6aaa240d133fcfb89c34",
+        "priceCkb": 0.06,
+        "status": "paid",
+        "merchantRecord": "feeStatus=paid, fee hash 0xfdc2b2dfdbe832e3c3b919674fba56df7ac23f7822be6aaa240d133fcfb89c34"
+      },
+      "assertions": [
+        {
+          "name": "dashboard names the merchant next steps",
+          "ok": true
+        },
+        {
+          "name": "WhatsApp + Telegram share links carry the payment link",
+          "ok": true
+        },
+        {
+          "name": "QR code renders locally for the payment link",
+          "ok": true
+        },
+        {
+          "name": "pause cancels the invoice on the merchant node",
+          "ok": true
+        },
+        {
+          "name": "paused-link payment does not succeed",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the paused-link attempt",
+          "ok": true
+        },
+        {
+          "name": "resume issues a new invoice",
+          "ok": true
+        },
+        {
+          "name": "buyer page leads with merchant, product and price",
+          "ok": true
+        },
+        {
+          "name": "buyer page explains steps and no-charge failures",
+          "ok": true
+        },
+        {
+          "name": "resumed-link payment succeeds",
+          "ok": true
+        },
+        {
+          "name": "merchant link records fee paid",
+          "ok": true
+        },
+        {
+          "name": "insufficient-balance message names both amounts",
+          "ok": true
+        },
+        {
+          "name": "no CKB moved for the over-balance attempt",
+          "ok": true
+        }
+      ]
     }
   ],
   "hostedSales": [
@@ -842,6 +921,77 @@
         {
           "name": "hosted merchant link records fee paid",
           "ok": false
+        }
+      ]
+    },
+    {
+      "evidenceFile": "evidence/2026-12-13-hosted-rehearsal.json",
+      "run": "hosted-rehearsal 10 Dec 2026 (public URL + LSP WSS tunnel)",
+      "base": "https://fiber-paylink.vercel.app",
+      "verdict": "HOSTED PROVEN: judge path settles on the public URL — sale + 1% fee over LSP public WSS, public CKB RPC, cross-origin isolated",
+      "channels": [
+        {
+          "role": "merchant",
+          "channelId": "0x6ea7feddc766446dc97502fa21d8e1b3dd531399ca013996c0f6b38a0802e479",
+          "fundingTx": "0xbb51d727d45b8a2f70cc70ce6dac55103542e314de8439c1bf21d406ddee9c41",
+          "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0xbb51d727d45b8a2f70cc70ce6dac55103542e314de8439c1bf21d406ddee9c41",
+          "hubPubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc"
+        },
+        {
+          "role": "buyer",
+          "channelId": "0x701766a224ed49bf325143b5e209231396e3502ba3a0e328f9cc376217c5560f",
+          "fundingTx": "0xe3e94b511d8d3e01f3fa3a450ec98728de90edc92a838ba18324aa9ce69679cf",
+          "pudgeUrl": "https://pudge.explorer.nervos.org/transaction/0xe3e94b511d8d3e01f3fa3a450ec98728de90edc92a838ba18324aa9ce69679cf",
+          "hubPubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc"
+        }
+      ],
+      "link": {
+        "id": "29567dbe",
+        "item": "Sesi Konsultasi Toko Online",
+        "priceCkb": 4,
+        "settledInvoicePaymentHash": "0x29567dbe896e45a6ef535963a77bcaac96e5360391eaca7788b41318324d3349",
+        "settledInvoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vk8gvv24nfjzphqmmsvy0kp6pyts4n9sx3ptlknxgpulvkuz29wkrr694hny8ke7vt0fyng2an8ux7hn60t9e39n6knghdadhccv6wg7hmw443u6elesq7g895n5njk0vf0m7yfr9u6ejglq6r9wtcv2h8z3gz02nzz3x2e85j0dec3anrgygw26p94qaerzrauk5khqhj3j6fm47r7wj74ywpztvpvzzt2e6qx85f6fq7k9w0vmdh36980mj3md8tvgq3a22ak96a83zr3sfucqfpzmtgqw3rmw7kexqklstku70pmgrl5wyw0yqapxvy604c2eq5l9skuhkppgqpeh82w"
+      },
+      "sale": {
+        "paymentHash": "0x29567dbe896e45a6ef535963a77bcaac96e5360391eaca7788b41318324d3349",
+        "preimage": "0x7d56570cbe954551cdab009d71a5b9f1d5136bde27ad9575cab9afaedbd424f8",
+        "status": "Success",
+        "routingFeeShannon": "0x61a80"
+      },
+      "fee": {
+        "paymentHash": "0xa242b8cf7cac6cd1efc4cb8705d71e616dc8d8f7eef157d802397ff8f822a6e5",
+        "priceCkb": 0.04,
+        "status": "active",
+        "merchantRecord": {
+          "id": "29567dbe",
+          "item": "Sesi Konsultasi Toko Online",
+          "priceCkb": 4,
+          "invoice": "fibt4000000001pcuuvwwfjc6gfw0pmm6vk8gvv24nfjzphqmmsvy0kp6pyts4n9sx3ptlknxgpulvkuz29wkrr694hny8ke7vt0fyng2an8ux7hn60t9e39n6knghdadhccv6wg7hmw443u6elesq7g895n5njk0vf0m7yfr9u6ejglq6r9wtcv2h8z3gz02nzz3x2e85j0dec3anrgygw26p94qaerzrauk5khqhj3j6fm47r7wj74ywpztvpvzzt2e6qx85f6fq7k9w0vmdh36980mj3md8tvgq3a22ak96a83zr3sfucqfpzmtgqw3rmw7kexqklstku70pmgrl5wyw0yqapxvy604c2eq5l9skuhkppgqpeh82w",
+          "paymentHash": "0x29567dbe896e45a6ef535963a77bcaac96e5360391eaca7788b41318324d3349",
+          "status": "paid",
+          "createdAt": "2026-12-13T01:07:11.256Z",
+          "paidAt": "2026-12-13T01:08:11.494Z",
+          "feeStatus": "paid",
+          "feeCkb": 0.04,
+          "feePaymentHash": "0xa242b8cf7cac6cd1efc4cb8705d71e616dc8d8f7eef157d802397ff8f822a6e5"
+        }
+      },
+      "assertions": [
+        {
+          "name": "hosted page is cross-origin isolated",
+          "ok": true
+        },
+        {
+          "name": "merchant channel is to the PayLink LSP",
+          "ok": true
+        },
+        {
+          "name": "hosted sale succeeds over public WSS",
+          "ok": true
+        },
+        {
+          "name": "hosted merchant link records fee paid",
+          "ok": true
         }
       ]
     }

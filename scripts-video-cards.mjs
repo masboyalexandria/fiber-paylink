@@ -13,8 +13,8 @@ if (!evidence.payment?.payment_hash) throw new Error("evidence has no payment ha
 
 const payHash = evidence.payment.payment_hash;
 const feeHash = evidence.fee?.feePaymentHash ?? evidence.feeInvoice?.paymentHash;
-const merchantFundingTx = "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e33";
-const buyerFundingTx = "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a3";
+const merchantFundingTx = evidence.sellerChannelsAfterSale?.[0]?.channel_outpoint?.slice(0,66) ?? "see docs/EVIDENCE-MANIFEST.md";
+const buyerFundingTx = evidence.buyerChannelsAfter?.[0]?.channel_outpoint?.slice(0,66) ?? "see docs/EVIDENCE-MANIFEST.md";
 
 const closingHtml = `<!doctype html>
 <html><head><meta charset="utf-8"><style>
@@ -41,9 +41,11 @@ const closingHtml = `<!doctype html>
       merchant <code>${merchantFundingTx}</code><br>
       buyer&nbsp;&nbsp;&nbsp;&nbsp; <code>${buyerFundingTx}</code></div>
   </div>
-  <div class="foot">Explorer: <strong>pudge.explorer.nervos.org</strong> · Product: <strong>Fiber PayLink</strong> — payment links for small merchants, 1% per sale.<br>
+  <div class="foot">Try it: <strong>fiber-paylink.vercel.app</strong> · Repo: <strong>github.com/masboyalexandria/fiber-paylink</strong> · Explorer: <strong>pudge.explorer.nervos.org</strong> — payment links for small merchants, 1% per sale.<br>
   Architecture note: payments route through the PayLink LSP (the product's liquidity backend) — the public testnet hub holds zero inbound liquidity, proven and documented in the repo.</div>
 </body></html>`;
+const titleHtml = `<!doctype html><html><head><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1600px;height:1000px;background:linear-gradient(135deg,#07231a,#0e5c44);font-family:system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px}h1{font-size:84px;font-weight:900}h1 span{color:#7ee2b8}p{font-size:34px;margin-top:24px;line-height:1.45;color:#d9f5e8}</style></head><body><h1>Fiber <span>PayLink</span></h1><p>Sell anything with a payment link.<br>Real Fiber payments on CKB testnet — recorded live at fiber-paylink.vercel.app</p></body></html>`;
+writeFileSync(`${CARDS}/title-card.html`, titleHtml);
 writeFileSync(`${CARDS}/closing-card.html`, closingHtml);
 
 const browser = await puppeteer.launch({

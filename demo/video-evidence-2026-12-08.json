@@ -1,0 +1,346 @@
+{
+  "run": "demo video recording 8 Dec 2026 (LSP hub, real UI clicks)",
+  "startedAt": "2026-12-08T03:12:42.810Z",
+  "product": "Sesi Mentoring Bisnis Online",
+  "priceCkb": 8,
+  "feeCkb": 0.08,
+  "segments": [
+    {
+      "name": "01-merchant-create",
+      "frames": 87,
+      "durationSec": 25.334
+    },
+    {
+      "name": "02-buyer-pay",
+      "frames": 13,
+      "durationSec": 26.301
+    },
+    {
+      "name": "03-merchant-sale",
+      "frames": 75,
+      "durationSec": 16.375999999999998
+    },
+    {
+      "name": "04a-platform-fee-link",
+      "frames": 39,
+      "durationSec": 9.945
+    },
+    {
+      "name": "04b-merchant-fee-paid",
+      "frames": 27,
+      "durationSec": 10.264
+    }
+  ],
+  "sellerChannelsBefore": [
+    {
+      "id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "local": "0x21e8fef218",
+      "remote": "0x2aec8971e8"
+    },
+    {
+      "id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "local": "0x2098a67800",
+      "remote": "0x0"
+    }
+  ],
+  "buyerChannelsBefore": [
+    {
+      "id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+      "local": "0x1f44906560",
+      "remote": "0x2d90f7fea0"
+    },
+    {
+      "id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+      "local": "0x2098a67800",
+      "remote": "0x0"
+    }
+  ],
+  "platformChannelsBefore": [
+    {
+      "id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+      "local": "0x953955040",
+      "remote": "0x2c397c2bc0"
+    }
+  ],
+  "link": {
+    "id": "d833d81d",
+    "paymentHash": "0xd833d81d2db20ce38f52c8e791ea800454f2f56b8efdd6a2e0d7c27740b5b177",
+    "invoice": "fibt8000000001peqmuswpnckgfw0pnm6vkd0m76heyy6ls7wsgd4eew93lvhhcn2hjm7dhh2w5tdhvflt44qtt60735whlkag2428q8yp53eugqk6u0a5zfr2g6w665ragapaxwmk0vhpyp2fedq4gqkh7w3nx4h4g76kv3k7q04fmg0qu6hqgwyg9lnnzm47z23unh7xp74m67smpgt9t8dnrk5zpfh97u6y94jh7zgd2xj9qqlqnzc9es348w950gm79g56xdlqqthqwpe5u3yf6ww8utwx2280ce693u4r8763jqgwxyytx7l660fv8pmu3f2mpf8x05q9yewj5vxmda3fe5s552gj0lp3rzutxz5ntfucq3a59k0"
+  },
+  "payUrl": "http://localhost:4173/#/pay?invoice=fibt8000000001peqmuswpnckgfw0pnm6vkd0m76heyy6ls7wsgd4eew93lvhhcn2hjm7dhh2w5tdhvflt44qtt60735whlkag2428q8yp53eugqk6u0a5zfr2g6w665ragapaxwmk0vhpyp2fedq4gqkh7w3nx4h4g76kv3k7q04fmg0qu6hqgwyg9lnnzm47z23unh7xp74m67smpgt9t8dnrk5zpfh97u6y94jh7zgd2xj9qqlqnzc9es348w950gm79g56xdlqqthqwpe5u3yf6ww8utwx2280ce693u4r8763jqgwxyytx7l660fv8pmu3f2mpf8x05q9yewj5vxmda3fe5s552gj0lp3rzutxz5ntfucq3a59k0&item=Sesi+Mentoring+Bisnis+Online&amount=8&merchant=Mas+Boy+Store&hash=0xd833d81d2db20ce38f52c8e791ea800454f2f56b8efdd6a2e0d7c27740b5b177&hub=026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc&chan=0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+  "payment": {
+    "payment_hash": "0xd833d81d2db20ce38f52c8e791ea800454f2f56b8efdd6a2e0d7c27740b5b177",
+    "payment_preimage": "0xfd3a091ed03821b38833baa55633b8955b22ad078f0a94ca369abe3e3852bfbf",
+    "status": "Success",
+    "created_at": "0x1a253a6092b",
+    "last_updated_at": "0x1a253a60aae",
+    "fee": "0xc3500"
+  },
+  "buyerChannelsAfter": [
+    {
+      "channel_id": "0x74427775e69af5cc177dc6357e1547384ad5a68fdc22c80e90f40471b03798bc",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x857f7230e4a8f0136ba61a6086efd2fadf38d99a69e1ac230bb791e4e8fbe0a300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x1f44906560",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2d90f7fea0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0x9ce1f56e64b3d1f78a139ecf0d3b5cd0b84f63b4ac26e5b6b037c1a0c2c70ea4",
+      "created_at": "0x1a25340c898",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0x9ef4b9806c195044a7b25a079173af2c593521d277fc350695ca27f59a42f854",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x14ae2885dbb373cdefa6bc72c6a0408f8697942e0f961ea2f47a3a1ce0ca7ec300000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [
+        {
+          "id": "0x0",
+          "amount": "0x597f1260",
+          "payment_hash": "0x9b375ef8cdd74cc8cceb75bbce3711bfe80ccae07c2ea8d1910f37925d832010",
+          "expiry": "0x1a25b08bdff",
+          "status": {
+            "Outbound": "RemoveAckConfirmed"
+          }
+        }
+      ],
+      "latest_commitment_transaction_hash": "0x1dd1fb9c69663f53e9c1e384c63eb39ab540c0d93b6e8f3fe7c7fdeab4c77839",
+      "created_at": "0x1a253355f8e",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "sale": {
+    "id": "d833d81d",
+    "item": "Sesi Mentoring Bisnis Online",
+    "priceCkb": 8,
+    "invoice": "fibt8000000001peqmuswpnckgfw0pnm6vkd0m76heyy6ls7wsgd4eew93lvhhcn2hjm7dhh2w5tdhvflt44qtt60735whlkag2428q8yp53eugqk6u0a5zfr2g6w665ragapaxwmk0vhpyp2fedq4gqkh7w3nx4h4g76kv3k7q04fmg0qu6hqgwyg9lnnzm47z23unh7xp74m67smpgt9t8dnrk5zpfh97u6y94jh7zgd2xj9qqlqnzc9es348w950gm79g56xdlqqthqwpe5u3yf6ww8utwx2280ce693u4r8763jqgwxyytx7l660fv8pmu3f2mpf8x05q9yewj5vxmda3fe5s552gj0lp3rzutxz5ntfucq3a59k0",
+    "paymentHash": "0xd833d81d2db20ce38f52c8e791ea800454f2f56b8efdd6a2e0d7c27740b5b177",
+    "status": "paid",
+    "createdAt": "2026-12-08T03:13:50.166Z",
+    "paidAt": "2026-12-08T03:15:21.919Z",
+    "feeStatus": "pending"
+  },
+  "sellerChannelsAfterSale": [
+    {
+      "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2218adfa18",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2abcda69e8",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xe4a772dd27b96e883ea7c0b2c6462a3a6a7662979565eacead3f674d849a1760",
+      "created_at": "0x1a2533bc79d",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+      "created_at": "0x1a253355ef2",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "feeInvoice": {
+    "ok": true,
+    "id": "ece4352a",
+    "invoice": "fibt80000001pcv7vx0fwe2gfw0pmm6vkm9d0xnpscjdv5857097nyn8eqpwem9n0yhly25xmcszl54jjdtmm44vpttd727v2xqx5fg3s847v6e4hwfkcgvefs5gtyclx57nhd6s7t6je3xhtgmk5hz7uw5nsec08ezhu7m4a29pk9ugl7eks7kgqdeqn7fh6wza2u8953tgdfvdrfdp9eh5cvdxg6nrm8uj8kg8r7rsmvs3xfwe90wqsphzm4jasf85kcz7q5fq6p530qd8fsakeleuj6m9nsm2mcx9npzyvmcgswy2z48u5qfc8r6n3r7nclefylv09swwk0dl43qqwuaxsc6qtkwyfvv6zfxxuu0qp06zvxc",
+    "paymentHash": "0xece4352a8acf9d7dfd801d7feb2290f1ae4e6b544d3bb6fbcae3ab4739ae6313"
+  },
+  "feePlatformSide": {
+    "id": "ece4352a",
+    "item": "PayLink platform fee 1%",
+    "priceCkb": 0.08,
+    "invoice": "fibt80000001pcv7vx0fwe2gfw0pmm6vkm9d0xnpscjdv5857097nyn8eqpwem9n0yhly25xmcszl54jjdtmm44vpttd727v2xqx5fg3s847v6e4hwfkcgvefs5gtyclx57nhd6s7t6je3xhtgmk5hz7uw5nsec08ezhu7m4a29pk9ugl7eks7kgqdeqn7fh6wza2u8953tgdfvdrfdp9eh5cvdxg6nrm8uj8kg8r7rsmvs3xfwe90wqsphzm4jasf85kcz7q5fq6p530qd8fsakeleuj6m9nsm2mcx9npzyvmcgswy2z48u5qfc8r6n3r7nclefylv09swwk0dl43qqwuaxsc6qtkwyfvv6zfxxuu0qp06zvxc",
+    "paymentHash": "0xece4352a8acf9d7dfd801d7feb2290f1ae4e6b544d3bb6fbcae3ab4739ae6313",
+    "status": "paid",
+    "createdAt": "2026-12-08T03:16:00.058Z",
+    "paidAt": "2026-12-08T03:16:11.287Z",
+    "feeStatus": "pending"
+  },
+  "fee": {
+    "id": "d833d81d",
+    "item": "Sesi Mentoring Bisnis Online",
+    "priceCkb": 8,
+    "invoice": "fibt8000000001peqmuswpnckgfw0pnm6vkd0m76heyy6ls7wsgd4eew93lvhhcn2hjm7dhh2w5tdhvflt44qtt60735whlkag2428q8yp53eugqk6u0a5zfr2g6w665ragapaxwmk0vhpyp2fedq4gqkh7w3nx4h4g76kv3k7q04fmg0qu6hqgwyg9lnnzm47z23unh7xp74m67smpgt9t8dnrk5zpfh97u6y94jh7zgd2xj9qqlqnzc9es348w950gm79g56xdlqqthqwpe5u3yf6ww8utwx2280ce693u4r8763jqgwxyytx7l660fv8pmu3f2mpf8x05q9yewj5vxmda3fe5s552gj0lp3rzutxz5ntfucq3a59k0",
+    "paymentHash": "0xd833d81d2db20ce38f52c8e791ea800454f2f56b8efdd6a2e0d7c27740b5b177",
+    "status": "paid",
+    "createdAt": "2026-12-08T03:13:50.166Z",
+    "paidAt": "2026-12-08T03:15:21.919Z",
+    "feeStatus": "paid",
+    "feeCkb": 0.08,
+    "feePaymentHash": "0xece4352a8acf9d7dfd801d7feb2290f1ae4e6b544d3bb6fbcae3ab4739ae6313"
+  },
+  "sellerChannelsAfterFee": [
+    {
+      "channel_id": "0xe0d498a192416b55dfb30759c9947c2b6d2f9d5cd404e61bb1fd930b697148ff",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x9cef37fc92927e7088df68a3e0c86a18c861e144da9b8184138c61e0117e7e3300000000",
+      "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2218adfa18",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x2abcda69e8",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xe4a772dd27b96e883ea7c0b2c6462a3a6a7662979565eacead3f674d849a1760",
+      "created_at": "0x1a2533bc79d",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    },
+    {
+      "channel_id": "0xd1c1abcb93cc38eb6a748b56a7b9bef6760fd87e6b7f3a0f37d060e2de46d37f",
+      "is_public": true,
+      "is_acceptor": false,
+      "is_one_way": false,
+      "channel_outpoint": "0x78ae71bb76d231bad2ca56a423b7dcbf53ebbfcc23496190f2b332b6b95500b600000000",
+      "pubkey": "024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042",
+      "state": {
+        "state_name": "ChannelReady"
+      },
+      "local_balance": "0x2098a67800",
+      "offered_tlc_balance": "0x0",
+      "remote_balance": "0x0",
+      "received_tlc_balance": "0x0",
+      "pending_tlcs": [],
+      "latest_commitment_transaction_hash": "0xb163bd16f353c46e1e9d4b4e65d56b6c1d9ddaf21b48a8d2f0a3baf2a6fcf583",
+      "created_at": "0x1a253355ef2",
+      "enabled": true,
+      "tlc_expiry_delta": "0xdbba00",
+      "tlc_fee_proportional_millionths": "0x3e8"
+    }
+  ],
+  "platformAfter": {
+    "links": [
+      {
+        "id": "ece4352a",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.08,
+        "invoice": "fibt80000001pcv7vx0fwe2gfw0pmm6vkm9d0xnpscjdv5857097nyn8eqpwem9n0yhly25xmcszl54jjdtmm44vpttd727v2xqx5fg3s847v6e4hwfkcgvefs5gtyclx57nhd6s7t6je3xhtgmk5hz7uw5nsec08ezhu7m4a29pk9ugl7eks7kgqdeqn7fh6wza2u8953tgdfvdrfdp9eh5cvdxg6nrm8uj8kg8r7rsmvs3xfwe90wqsphzm4jasf85kcz7q5fq6p530qd8fsakeleuj6m9nsm2mcx9npzyvmcgswy2z48u5qfc8r6n3r7nclefylv09swwk0dl43qqwuaxsc6qtkwyfvv6zfxxuu0qp06zvxc",
+        "paymentHash": "0xece4352a8acf9d7dfd801d7feb2290f1ae4e6b544d3bb6fbcae3ab4739ae6313",
+        "status": "paid",
+        "createdAt": "2026-12-08T03:16:00.058Z",
+        "paidAt": "2026-12-08T03:16:11.287Z",
+        "feeStatus": "pending"
+      },
+      {
+        "id": "f47890c9",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.12,
+        "invoice": "fibt120000001pcv7vx0fwe2gfw0pmm6vk89szkw9le9ygz6tucyqhhhkm7hjzkz8zrrgxun4wh77fve78wdjm0d0ptx66hqkq0gagcuycxczlalstjyjsm204gl9fv8vu3vkd99q7l0dgx99gdfeh9uckls3w7e4nekalj3kv2zxde8w5e0l40s0k9mjn6xlcvtk8l3208pdlt5d3wqyg8sszghnyrmxqflhuz77awxwf543yyl3rp39lkt9p3jeng2zlj3sqapvte2py8knu46gackp43vgespsghp83edd8qwvq9z3c0fpg2l7pwplcrktftlp9nkku7n9skheyt4mhp937gvplru8xerdhxcpfhfgpxprvxc",
+        "paymentHash": "0xf47890c92ff833273ed1ddf352f4332441a17193cfc0aede6b54d7f9b3bdac82",
+        "status": "paid",
+        "createdAt": "2026-12-08T03:10:49.119Z",
+        "paidAt": "2026-12-08T03:10:57.905Z",
+        "feeStatus": "pending"
+      },
+      {
+        "id": "3df410a2",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.2,
+        "invoice": "fibt200000001pcv7vx0fwe2gfw0pmm6vkwsnkalfppnf48l97d558ccrfkrwavjh2d4hv9wxcu540mm7frj9cgx2nhge7q9tp4cyrkyjlud84ghm7kpa3vjqm2fn6awn76ra9dkkys8n8727jgggpx56t6muwp6j7u2kfug3lh82fu9v9fzx7marptdjnn36kw6tk7cx55tkhtcqfx5n40nc9p4j2z2z29xzve5hd9lv4nzmw4xs7d6dxgnvwrgzghp9erf5qgefn9zqr542hlu2ypmajhg4jgl0gkgvsu07q307kzknjcqt4wqpsv2xhh8lr97kf9hlexfxnhl5yqe9kqfmuqxpx988qfzc04majkpgqj5ykvy",
+        "paymentHash": "0x3df410a2fb6df8ccd692151bc70ae244392e05af51d732ae778536ec4a9d4ac0",
+        "status": "paid",
+        "createdAt": "2026-12-08T03:05:21.759Z",
+        "paidAt": "2026-12-08T03:05:32.932Z",
+        "feeStatus": "pending"
+      },
+      {
+        "id": "328aa663",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.15,
+        "invoice": "fibt150000001pcv7vx0fwe2gfw0pmm6vke7kgqup7xgd23cdw0y3jlhcal87w2zfa5fztmnznlgj4pqju66pe2cz70fgkxskn96qtay8xumafz8ghfm4t9tn8pyerd7v727er7sy29v6ghvrlwyar6wd4ty97er29v4nqjmcfuggwr5xfg7vzyvpph3d2xgl0eedft0m8wk32dnat0aqnu08jqmz2tprrwkv46v6d6njp3t7ychpycqceey8r3xh4vtv39caev7f4amt0q68u0flwhv6ds73akc93h7u0v7cty9jsv8j9rl8ak3g4l2x4aedktua7sywd6qpknmaqnppesctyw6wy6jsm7ljlk7evgqd0rkww",
+        "paymentHash": "0x328aa663c4d74bda772725d3753662ef0d7547c41474f567a879b58a10e0384a",
+        "status": "paid",
+        "createdAt": "2026-12-08T03:01:00.730Z",
+        "paidAt": "2026-12-08T03:02:47.930Z",
+        "feeStatus": "pending"
+      },
+      {
+        "id": "0c748e53",
+        "item": "PayLink platform fee 1%",
+        "priceCkb": 0.1,
+        "invoice": "fibt100000001pcv7vx0fwe2gfw0pmm6vk2wszfq7qs22z7vuc7gs3p0py6ekkc4ragf5qrvjqszt8arjr43qda9jej8vnadkxy7q5tug0mzw82e4mnq27rx976ajpzky75su4slyd2gk86qnugxla47ple2rkaqu43v8n6864t384jn7lf5352rg9s2637a7sf4s74cr9hd96lkcdpvup4sg52cclfdzxe6gq7lfcsm4rpn32trtjzulum94lpktwtxwm555jwrnjl4pqnu9ysmud0vpn9xgnlrj4fxcqm7xeghtzarf4k67uez06yjzfejmlkrrmfv7zfvc9snzp9wm6ng75r4m6glc2dlsc6sepsp6fxsnh",
+        "paymentHash": "0x0c748e534333598c326bd1cb4cd52f6af596bbbf5fae25361c592ebbfc3ce971",
+        "status": "paid",
+        "createdAt": "2026-12-08T01:31:42.518Z",
+        "paidAt": "2026-12-08T01:31:51.223Z",
+        "feeStatus": "pending"
+      }
+    ],
+    "channels": [
+      {
+        "channel_id": "0x5ac9349f3a9a8032a8d01037ae23dca4619a9d0623dc4868962098544a32db8e",
+        "is_public": true,
+        "is_acceptor": false,
+        "is_one_way": false,
+        "channel_outpoint": "0x1dd9aa9b12dcc272f82a19046b4fed94f9a071c6c01945b8db635d4bd5ea8b9f00000000",
+        "pubkey": "026e838fdb7904a5ed6d3e84fc3b29b67c095b7b5c0ace25370187edf32e19bffc",
+        "state": {
+          "state_name": "ChannelReady"
+        },
+        "local_balance": "0x9540f6240",
+        "offered_tlc_balance": "0x0",
+        "remote_balance": "0x2c390219c0",
+        "received_tlc_balance": "0x0",
+        "pending_tlcs": [],
+        "latest_commitment_transaction_hash": "0xd4b6e44831f0e11fc691de0c66f0d83454ff1586f5ccc36cce3471e3d145682e",
+        "created_at": "0x1a253463fb1",
+        "enabled": true,
+        "tlc_expiry_delta": "0xdbba00",
+        "tlc_fee_proportional_millionths": "0x3e8"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-08T03:16:22.387Z",
+  "verdict": "RECORDED: real UI flow settled on CKB testnet (sale + 1% fee)"
+}

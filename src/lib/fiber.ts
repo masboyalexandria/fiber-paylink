@@ -479,6 +479,7 @@ export async function payInvoice(
   invoiceAddress: string,
   onProgress: (line: string) => void,
   timeoutMs = 5 * 60_000,
+  onSubmitted?: (paymentHash: string) => void,
 ): Promise<GetPaymentCommandResult> {
   const parsed = await parseInvoice(node, invoiceAddress)
   const paymentHash = parsed.invoice.data.payment_hash
@@ -510,12 +511,24 @@ export async function payInvoice(
       await sleep(10_000)
     }
   }
+  // FS-010: persist the payment reference as soon as submission is
+  // accepted, before polling — a later RPC interruption must not lose
+  // the context needed to reconcile instead of paying again.
+  onSubmitted?.(paymentHash)
   onProgress(`Payment status: ${payment.status}`)
   const deadline = Date.now() + timeoutMs
   let polls = 0
   while (payment.status !== 'Success' && payment.status !== 'Failed' && Date.now() < deadline) {
     await sleep(3000)
-    payment = await node.fiber.getPayment({ payment_hash: paymentHash })
+    try {
+      payment = await node.fiber.getPayment({ payment_hash: paymentHash })
+    } catch {
+      // Transient RPC interruption: keep the last known (in-flight)
+      // status and retry until the deadline instead of aborting and
+      // losing the payment context (FS-010).
+      onProgress('Status check interrupted — retrying…')
+      continue
+    }
     onProgress(`Payment status: ${payment.status}`)
     polls++
     if (polls % 10 === 0 && payment.status !== 'Success' && payment.status !== 'Failed') {

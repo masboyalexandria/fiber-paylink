@@ -9,6 +9,7 @@ import {
   getInvoice,
   getPaymentStatus,
   cancelInvoice,
+  parseInvoice,
   payInvoice,
   getCkbBalanceCkb,
   friendlyPaymentError,
@@ -21,6 +22,7 @@ import {
   type Channel,
 } from '../lib/fiber'
 import { buildPaymentLink } from '../lib/links'
+import { feeEligibility, InFlightGuard, validateFeeInvoice } from '../lib/feeGuard'
 import QrShare from './QrShare'
 import {
   loadLinks,
@@ -79,6 +81,7 @@ export default function SellerDashboard() {
   const [addressCopied, setAddressCopied] = useState(false)
   const [lastChecked, setLastChecked] = useState('')
   const nodeRef = useRef<RunningNode | null>(null)
+  const feeInFlight = useRef(new InFlightGuard())
   const linksRef = useRef(links)
   linksRef.current = links
 
@@ -216,9 +219,38 @@ export default function SellerDashboard() {
       if (!node) throw new Error('Node not started')
       const link = linksRef.current.find((l) => l.id === id)
       if (!link) return
+      // FS-008: enforce sale-state eligibility and an atomic per-sale
+      // in-flight guard in the action itself (not only in the UI), so
+      // concurrent or repeated calls cannot submit a second fee.
+      const eligibility = feeEligibility(link)
+      if (!eligibility.ok) throw new Error(`Fee not payable: ${eligibility.reason}`)
+      if (!feeInFlight.current.tryAcquire(id))
+        throw new Error('Fee payment already in flight for this sale')
+      try {
       const fee = feeFor(link.priceCkb)
+      // FS-009: validate the pasted invoice is exactly the 1% fee and
+      // payable to the trusted platform identity before submitting.
+      const parsed = await parseInvoice(node, feeInvoice)
+      const payee = parsed.invoice.data.attrs.find(
+        (a): a is { PayeePublicKey: string } => 'PayeePublicKey' in a,
+      )?.PayeePublicKey
+      const validation = validateFeeInvoice(
+        { amountHex: parsed.invoice.amount, payeePubkey: payee },
+        fee,
+        getHubPubkey(),
+      )
+      if (!validation.ok) throw new Error(`Fee invoice rejected: ${validation.reason}`)
       pushLog(`Paying 1% platform fee (${fee} CKB) for "${link.item}"…`)
-      const payment = await payInvoice(node, feeInvoice, pushLog)
+      const payment = await payInvoice(node, feeInvoice, pushLog, undefined, (paymentHash) => {
+        // FS-010: persist intent + reference the moment submission is
+        // accepted, so an RPC interruption or reload reconciles this
+        // payment instead of enabling a duplicate.
+        persistLinks(
+          linksRef.current.map((l) =>
+            l.id === id ? { ...l, feeCkb: fee, feePaymentHash: paymentHash, feeStatus: 'pending' } : l,
+          ),
+        )
+      })
       persistLinks(
         linksRef.current.map((l) =>
           l.id === id
@@ -248,6 +280,9 @@ export default function SellerDashboard() {
             : 'Fee payment is still settling — this page keeps checking and will mark it paid when it lands.',
       )
       await refresh()
+      } finally {
+        feeInFlight.current.release(id)
+      }
     },
     [persistLinks, pushLog, refresh],
   )

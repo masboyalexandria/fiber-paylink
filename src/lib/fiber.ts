@@ -16,6 +16,8 @@ import type {
 } from '@nervosnetwork/fiber-js'
 import { parseDocument } from 'yaml'
 import { ccc } from '@ckb-ccc/core'
+import { trustedPlatformPubkey } from './platformIdentity'
+import { submitAndPollPayment, DefinitiveSubmissionError } from './paymentFlow'
 
 export const CKB_RPC_URL = 'https://testnet.ckbapp.dev/'
 
@@ -140,6 +142,18 @@ export function getBootPeers(): string[] {
 
 export function getHubPubkey(): string {
   return endpointOverrides().hubPubkey
+}
+
+/** Trusted platform identity for payee validation. Unlike
+ *  getHubPubkey() (routing, harness-overridable via ?hub=), this is
+ *  never influenced by URL parameters: build-time config or the
+ *  pinned public hub only. */
+export function getTrustedPlatformPubkey(): string {
+  return trustedPlatformPubkey({
+    buildTimePubkey: ENV_HUB_PUBKEY,
+    pinnedPubkey: PUBLIC_HUB_PUBKEY,
+    urlParams: new URLSearchParams(window.location.search),
+  })
 }
 
 export async function connectPublicPeer(node: RunningNode, address: string): Promise<void> {
@@ -479,7 +493,7 @@ export async function payInvoice(
   invoiceAddress: string,
   onProgress: (line: string) => void,
   timeoutMs = 5 * 60_000,
-  onSubmitted?: (paymentHash: string) => void,
+  onPaymentReference?: (paymentHash: string) => void,
 ): Promise<GetPaymentCommandResult> {
   const parsed = await parseInvoice(node, invoiceAddress)
   const paymentHash = parsed.invoice.data.payment_hash
@@ -488,54 +502,41 @@ export async function payInvoice(
   // not strand a payment: make sure the hub peer is connected before
   // sending, and re-check while the payment is in flight.
   await ensureHubConnected(node).catch(() => {})
-  let payment: GetPaymentCommandResult | null = null
-  const routeDeadline = Date.now() + 3 * 60_000
-  for (;;) {
-    try {
-      payment = await node.fiber.sendPayment({ invoice: invoiceAddress })
-      break
-    } catch (e) {
-      const message = e instanceof Error ? e.message : String(e)
-      if (!/no path|route/i.test(message)) throw e
-      // Graph pathfinding can miss a freshly-opened channel while gossip
-      // settles. The payment link carries a route hint (hub + merchant
-      // channel), so build the route explicitly — the same technique
-      // Lightning route hints use.
-      const hinted = await tryHintedRoute(node, invoiceAddress, onProgress).catch(() => null)
-      if (hinted) {
-        payment = hinted
-        break
-      }
-      if (Date.now() >= routeDeadline) throw e
-      onProgress('Route not ready yet (graph syncing) — retrying in 10s…')
-      await sleep(10_000)
-    }
-  }
-  // FS-010: persist the payment reference as soon as submission is
-  // accepted, before polling — a later RPC interruption must not lose
-  // the context needed to reconcile instead of paying again.
-  onSubmitted?.(paymentHash)
-  onProgress(`Payment status: ${payment.status}`)
-  const deadline = Date.now() + timeoutMs
-  let polls = 0
-  while (payment.status !== 'Success' && payment.status !== 'Failed' && Date.now() < deadline) {
-    await sleep(3000)
-    try {
-      payment = await node.fiber.getPayment({ payment_hash: paymentHash })
-    } catch {
-      // Transient RPC interruption: keep the last known (in-flight)
-      // status and retry until the deadline instead of aborting and
-      // losing the payment context (FS-010).
-      onProgress('Status check interrupted — retrying…')
-      continue
-    }
-    onProgress(`Payment status: ${payment.status}`)
-    polls++
-    if (polls % 10 === 0 && payment.status !== 'Success' && payment.status !== 'Failed') {
+  // Orchestration (reference-before-submit, ack interruption, polling
+  // interruption) lives in paymentFlow.ts so it is regression-tested
+  // directly; this wrapper supplies the node effects.
+  return submitAndPollPayment<GetPaymentCommandResult>(paymentHash, {
+    onPaymentReference: (hash) => onPaymentReference?.(hash),
+    onProgress,
+    timeoutMs,
+    getPayment: (hash) => node.fiber.getPayment({ payment_hash: hash as `0x${string}` }),
+    onPollTick: async () => {
       await ensureHubConnected(node).catch(() => {})
-    }
-  }
-  return payment
+    },
+    submit: async () => {
+      const routeDeadline = Date.now() + 3 * 60_000
+      for (;;) {
+        try {
+          return await node.fiber.sendPayment({ invoice: invoiceAddress })
+        } catch (e) {
+          const message = e instanceof Error ? e.message : String(e)
+          if (!/no path|route/i.test(message)) throw e
+          // Graph pathfinding can miss a freshly-opened channel while
+          // gossip settles. The payment link carries a route hint
+          // (hub + merchant channel), so build the route explicitly —
+          // the same technique Lightning route hints use.
+          const hinted = await tryHintedRoute(node, invoiceAddress, onProgress).catch(() => null)
+          if (hinted) return hinted
+          if (Date.now() >= routeDeadline)
+            // No payment was created: definitively not submitted,
+            // safe for the caller to retry later.
+            throw new DefinitiveSubmissionError(message, e)
+          onProgress('Route not ready yet (graph syncing) — retrying in 10s…')
+          await sleep(10_000)
+        }
+      }
+    },
+  })
 }
 
 export interface RouteHint {

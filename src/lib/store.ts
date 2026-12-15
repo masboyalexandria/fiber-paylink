@@ -2,6 +2,8 @@
 // 1% platform fee. Persisted in localStorage (demo scope: one merchant
 // browser = one shop; the Fiber node keys persist the same way).
 
+import { mergeLinkStates } from './paymentState'
+
 export interface MerchantLink {
   id: string
   item: string
@@ -16,9 +18,12 @@ export interface MerchantLink {
   feeCkb?: number
   feePaymentHash?: string
   feeStatus?: 'pending' | 'paid' | 'failed'
+  /** Last local modification (ISO); merge-on-save uses it so a stale
+   *  dashboard instance cannot overwrite newer payment state. */
+  updatedAt?: string
 }
 
-const LINKS_KEY = 'fiber-paylink:merchant:links'
+export const LINKS_KEY = 'fiber-paylink:merchant:links'
 const NAME_KEY = 'fiber-paylink:merchant:name'
 
 export const FEE_RATE = 0.01
@@ -44,6 +49,11 @@ export function loadLinks(): MerchantLink[] {
   }
 }
 
-export function saveLinks(links: MerchantLink[]): void {
-  localStorage.setItem(LINKS_KEY, JSON.stringify(links))
+export function saveLinks(links: MerchantLink[]): MerchantLink[] {
+  // Merge with whatever another dashboard instance persisted since
+  // this instance loaded, so terminal/in-flight payment state is
+  // never erased by a stale copy. Returns the merged truth.
+  const merged = mergeLinkStates(loadLinks(), links)
+  localStorage.setItem(LINKS_KEY, JSON.stringify(merged))
+  return merged
 }

@@ -14,7 +14,7 @@ import {
   getCkbBalanceCkb,
   friendlyPaymentError,
   friendlyChannelState,
-  getHubPubkey,
+  getTrustedPlatformPubkey,
   fundingTxHash,
   pudgeTxUrl,
   hexToCkb,
@@ -23,10 +23,13 @@ import {
 } from '../lib/fiber'
 import { buildPaymentLink } from '../lib/links'
 import { feeEligibility, InFlightGuard, validateFeeInvoice } from '../lib/feeGuard'
+import { acquireFeeLease, releaseFeeLease } from '../lib/paymentState'
+import { reconcilePendingFee, DefinitiveSubmissionError } from '../lib/paymentFlow'
 import QrShare from './QrShare'
 import {
   loadLinks,
   saveLinks,
+  LINKS_KEY,
   loadMerchantName,
   saveMerchantName,
   feeFor,
@@ -82,6 +85,9 @@ export default function SellerDashboard() {
   const [lastChecked, setLastChecked] = useState('')
   const nodeRef = useRef<RunningNode | null>(null)
   const feeInFlight = useRef(new InFlightGuard())
+  const instanceId = useRef(
+    `dash-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`,
+  )
   const linksRef = useRef(links)
   linksRef.current = links
 
@@ -90,9 +96,32 @@ export default function SellerDashboard() {
   }, [])
 
   const persistLinks = useCallback((next: MerchantLink[]) => {
-    linksRef.current = next
-    setLinks(next)
-    saveLinks(next)
+    // Stamp only links this instance actually changed, then merge
+    // with shared storage so another dashboard instance's newer
+    // payment state survives this save.
+    const now = new Date().toISOString()
+    const stamped = next.map((link) => {
+      const prev = linksRef.current.find((l) => l.id === link.id)
+      return prev && JSON.stringify(prev) === JSON.stringify(link)
+        ? link
+        : { ...link, updatedAt: now }
+    })
+    const merged = saveLinks(stamped)
+    linksRef.current = merged
+    setLinks(merged)
+  }, [])
+
+  // Cross-instance sync: when another dashboard tab persists payment
+  // state, adopt it here instead of acting on a stale copy.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== LINKS_KEY) return
+      const fresh = loadLinks()
+      linksRef.current = fresh
+      setLinks(fresh)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [])
 
   const refresh = useCallback(async () => {
@@ -217,7 +246,12 @@ export default function SellerDashboard() {
     async (id: string, feeInvoice: string) => {
       const node = nodeRef.current
       if (!node) throw new Error('Node not started')
-      const link = linksRef.current.find((l) => l.id === id)
+      // Re-read shared state first: another instance may have paid
+      // or submitted this fee since this tab loaded.
+      const fresh = loadLinks()
+      linksRef.current = fresh
+      setLinks(fresh)
+      const link = fresh.find((l) => l.id === id)
       if (!link) return
       // FS-008: enforce sale-state eligibility and an atomic per-sale
       // in-flight guard in the action itself (not only in the UI), so
@@ -226,6 +260,12 @@ export default function SellerDashboard() {
       if (!eligibility.ok) throw new Error(`Fee not payable: ${eligibility.reason}`)
       if (!feeInFlight.current.tryAcquire(id))
         throw new Error('Fee payment already in flight for this sale')
+      // Cross-instance lease: the in-memory guard cannot see other
+      // dashboard tabs of the same browser.
+      if (!acquireFeeLease(localStorage, id, instanceId.current)) {
+        feeInFlight.current.release(id)
+        throw new Error('Fee payment already in flight in another dashboard tab')
+      }
       try {
       const fee = feeFor(link.priceCkb)
       // FS-009: validate the pasted invoice is exactly the 1% fee and
@@ -237,13 +277,15 @@ export default function SellerDashboard() {
       const validation = validateFeeInvoice(
         { amountHex: parsed.invoice.amount, payeePubkey: payee },
         fee,
-        getHubPubkey(),
+        // Trusted identity only: ?hub= routing overrides must never
+        // redefine the fee payee.
+        getTrustedPlatformPubkey(),
       )
       if (!validation.ok) throw new Error(`Fee invoice rejected: ${validation.reason}`)
       pushLog(`Paying 1% platform fee (${fee} CKB) for "${link.item}"…`)
       const payment = await payInvoice(node, feeInvoice, pushLog, undefined, (paymentHash) => {
-        // FS-010: persist intent + reference the moment submission is
-        // accepted, so an RPC interruption or reload reconciles this
+        // Persist intent + reference BEFORE submission is attempted,
+        // so an interrupted ack, RPC drop or reload reconciles this
         // payment instead of enabling a duplicate.
         persistLinks(
           linksRef.current.map((l) =>
@@ -280,7 +322,21 @@ export default function SellerDashboard() {
             : 'Fee payment is still settling — this page keeps checking and will mark it paid when it lands.',
       )
       await refresh()
+      } catch (e) {
+        if (e instanceof DefinitiveSubmissionError) {
+          // Definitively not submitted: clear the persisted intent so
+          // the merchant can retry. Any other failure keeps the
+          // pending reference and blocks resubmission until the
+          // dashboard poll reconciles it against the node.
+          persistLinks(
+            linksRef.current.map((l) =>
+              l.id === id ? { ...l, feeStatus: 'failed' as const, feePaymentHash: undefined } : l,
+            ),
+          )
+        }
+        throw e
       } finally {
+        releaseFeeLease(localStorage, id, instanceId.current)
         feeInFlight.current.release(id)
       }
     },
@@ -326,20 +382,20 @@ export default function SellerDashboard() {
           // pay action returned: flip to paid/failed on the node's
           // word, so a slow settlement never reads as a failure.
           if (link.status === 'paid' && link.feeStatus === 'pending' && link.feePaymentHash) {
-            try {
-              const status = await getPaymentStatus(node, link.feePaymentHash)
-              if (status === 'Success') {
-                next[i] = { ...link, feeStatus: 'paid' }
-                changed = true
-                pushLog(`Fee settled for "${link.item}".`)
-              } else if (status === 'Failed') {
-                next[i] = { ...link, feeStatus: 'failed' }
-                changed = true
-                pushLog(`Fee payment failed for "${link.item}" — nothing was charged.`)
-              }
-            } catch {
-              // transient error; next tick retries
+            const outcome = await reconcilePendingFee(link.feePaymentHash, (hash) =>
+              getPaymentStatus(node, hash),
+            )
+            if (outcome === 'paid') {
+              next[i] = { ...link, feeStatus: 'paid' }
+              changed = true
+              pushLog(`Fee settled for "${link.item}".`)
+            } else if (outcome === 'failed') {
+              next[i] = { ...link, feeStatus: 'failed' }
+              changed = true
+              pushLog(`Fee payment failed for "${link.item}" — nothing was charged.`)
             }
+            // 'pending' (incl. node unreachable): keep blocking
+            // resubmission; next tick retries reconciliation.
             continue
           }
           if (link.status !== 'active') continue
@@ -608,7 +664,7 @@ export default function SellerDashboard() {
             amountCkb: link.priceCkb,
             merchant: merchantName,
             paymentHash: link.paymentHash,
-            hubPubkey: getHubPubkey(),
+            hubPubkey: getTrustedPlatformPubkey(),
             merchantChannelOutpoint: readyChannel?.channel_outpoint,
           })
           return (

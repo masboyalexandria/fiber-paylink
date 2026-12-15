@@ -1,0 +1,181 @@
+=== Fiber PayLink clean build log ===
+Started: 2026-12-14 19:09:46 UTC / 2026-12-15 03:09:46 WITA
+Commit under test: 7974fbdaeebfcb7c54bb85e836c92e2173802856 (HEAD, docs-only after freeze 64a4a070fc7ebf02ad4a5181afbbffca29c587ed)
+v24.22.1
+10.9.4
+HEAD: 7974fbdaeebfcb7c54bb85e836c92e2173802856
+package-lock SHA-256: 9255026bfa80e7aaff0f2c56257fbfe8c562850d65031ecdd6d4a307dc7a5b26  package-lock.json
+--- npm ci ---
+npm warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/tmp/fiber-clean/node_modules/bn.js/LICENSE'
+npm warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/tmp/fiber-clean/node_modules/agent-base/LICENSE'
+npm warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/tmp/fiber-clean/node_modules/bech32/LICENSE'
+npm warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/tmp/fiber-clean/node_modules/async-mutex/LICENSE'
+npm warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/tmp/fiber-clean/node_modules/@vitejs/plugin-react/LICENSE'
+npm warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/tmp/fiber-clean/node_modules/abitype/LICENSE'
+npm warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/tmp/fiber-clean/node_modules/@rolldown/pluginutils/LICENSE'
+
+added 142 packages in 5s
+
+32 packages are looking for funding
+  run `npm fund` for details
+npm ci exit: 0
+--- npm run build ---
+
+> fiber-paylink@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 381 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                      0.46 kB │ gzip:     0.29 kB
+dist/assets/index-uqq8AFnS.css       4.03 kB │ gzip:     1.38 kB
+dist/assets/index-CzQsdeRa.js   17,433.85 kB │ gzip: 7,715.29 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.51s
+build exit: 0
+--- npm run lint ---
+
+> fiber-paylink@0.0.0 lint
+> oxlint
+
+
+  ! eslint(no-eval): eval can be harmful.
+    ,-[scripts-e2e-product.mjs:95:19]
+ 94 |     Promise.resolve()
+ 95 |       .then(() => eval(code))
+    :                   ^^^^
+ 96 |       .then((v) => {
+    `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! eslint(no-eval): eval can be harmful.
+    ,-[scripts-e2e-core.mjs:88:19]
+ 87 |     Promise.resolve()
+ 88 |       .then(() => eval(code))
+    :                   ^^^^
+ 89 |       .then((v) => {
+    `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! eslint(no-eval): eval can be harmful.
+    ,-[scripts-e2e-hosted.mjs:94:21]
+ 93 |     window.__job = { done: false, ok: false, value: null, error: null };
+ 94 |     Promise.resolve(eval(e))
+    :                     ^^^^
+ 95 |       .then((v) => {
+    `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! eslint(no-eval): eval can be harmful.
+     ,-[scripts-video-demo.mjs:169:18]
+ 168 |       document.querySelectorAll("#demo-highlight").forEach((e) => e.removeAttribute("id"));
+ 169 |       const el = eval(fnSrc)(arg);
+     :                  ^^^^
+ 170 |       if (el) {
+     `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/components/NodeStatus.tsx:119:44]
+ 114 | 
+ 115 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 116 |     publish({})
+ 117 |     const params = new URLSearchParams(window.location.search)
+ 118 |     const id = params.get('identity')
+ 119 |     if (id === 'buyer' || id === 'seller') setIdentity(id)
+     :                                            ^^^^^|^^^^^
+     :                                                 `-- Avoid calling setState() directly within an effect
+ 120 |     if (params.get('autostart') === '1') {
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/components/PayPage.tsx:291:16]
+ 290 |               <br />
+ 291 |               {new Date().toLocaleString()}
+     :                ^^^^^|^^^^
+     :                     `-- Cannot call impure function
+ 292 |               <br />
+     `----
+  help: `Date` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/components/PayPage.tsx:339:12]
+ 338 |           Status: <strong>{phase}</strong>
+ 339 |           {nodeRef.current && (
+     :            ^^^^^^^|^^^^^^^
+     :                   `-- Cannot access ref value during render
+ 340 |             <>
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/components/PayPage.tsx:341:38]
+ 340 |             <>
+ 341 |               {' '}· address <code>{nodeRef.current.ckbAddress}</code> · balance{' '}
+     :                                     ^^^^^^^^^^^^^|^^^^^^^^^^^^
+     :                                                  `-- Cannot access ref value during render
+ 342 |               {ckbBalance === null ? '…' : `${ckbBalance.toLocaleString()} CKB`} (free testnet CKB:{' '}
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/components/SellerDashboard.tsx:83:11]
+ 82 |   const linksRef = useRef(links)
+ 83 |   linksRef.current = links
+    :   ^^^^|^^^^^^^|^^^
+    :       |       `-- Cannot update ref value during render
+    :       `-- This value is a ref
+ 84 | 
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/components/SellerDashboard.tsx:435:10]
+ 434 |         {error && <p className="error">Error: {error}</p>}
+ 435 |         {nodeRef.current && (
+     :          ^^^^^^^|^^^^^^^
+     :                 `-- Cannot access ref value during render
+ 436 |           <p>
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/components/SellerDashboard.tsx:437:41]
+ 436 |           <p>
+ 437 |             CKB testnet address: <code>{nodeRef.current.ckbAddress}</code>{' '}
+     :                                         ^^^^^^^^^^^^^|^^^^^^^^^^^^
+     :                                                      `-- Cannot access ref value during render
+ 438 |             <button
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+Found 11 warnings and 0 errors.
+Finished in 77ms on 31 files with 116 rules using 4 threads.
+lint exit: 0
+total 28
+drwxrwx---  4 root root  160 Dec 14 19:09 .
+drwxrwx--- 11 root root  900 Dec 14 19:09 ..
+-rw-rw----  1 root root   90 Dec 14 19:09 _headers
+drwxrwx---  2 root root   80 Dec 14 19:09 assets
+-rw-rw----  1 root root 9522 Dec 14 19:09 favicon.svg
+drwxrwx---  2 root root   60 Dec 14 19:09 fiber-config
+-rw-rw----  1 root root 5031 Dec 14 19:09 icons.svg
+-rw-rw----  1 root root  463 Dec 14 19:09 index.html
+Finished: 2026-12-14 19:09:58 UTC
